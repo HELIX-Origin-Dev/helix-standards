@@ -1,0 +1,37 @@
+---
+name: helix-platform
+description: HELIX-Origin-Dev GitHub Pages, mdBook, org hub, and org-profile standards
+---
+
+Use when creating, configuring, or auditing GitHub Pages, mdBook sites, or HELIX-Origin-Dev hub/org-profile/repos.
+
+## GitHub Pages (all repos)
+- Deploy via GitHub Actions only (`build_type: "workflow"`): `actions/configure-pages` + `upload-pages-artifact` + `deploy-pages`. Never legacy branch deploy.
+- Enforce HTTPS (`https_enforced: true`) once cert is provisioned; re-verify after create/migrate/rename/cname change.
+- Workflow hygiene: least-privilege (`contents: read`, `pages: write`, `id-token: write`), concurrency `pages` / `cancel-in-progress: false`, path-filtered push + `workflow_dispatch`, cache build tools.
+- Verify with read-only `gh run/workflow/repo` inspection or plain `gh api repos/<owner>/<repo>/pages` GET requests. Ask for explicit user approval before running any mutating `gh` or `gh api` POST/PUT/PATCH/DELETE commands. Confirm workflow success and HTTPS 200.
+
+## HELIX-Origin-Dev domains
+- Wildcard DNS/CDN `*.helix-origin.club` already routes project sites. No per-repo DNS CNAME instructions.
+- Project sites: Pages `cname` = `<repo>.helix-origin.club`, repo homepage `https://<repo>.helix-origin.club/`, keep `docs/CNAME`/`book.toml` aligned.
+- Org portal (`HELIX-Origin-Dev.github.io`): `www.helix-origin.club`.
+
+## mdBook
+- `book.toml`: `src="docs"`, `build-dir="book"`, `create-missing=false`, `default-theme="rust"`, `preferred-dark-theme="navy"`, `[preprocessor.mermaid] command="mdbook-mermaid"`, `additional-js=["mermaid.min.js","mermaid-init.js"]`, `additional-css=["docs/css/custom.css"]`, matching `site-url`/`cname`/repo URLs.
+- Required tracked files: `book.toml`, `docs/SUMMARY.md`, `docs/index.md`, `docs/CNAME`, `docs/css/custom.css`, `.github/workflows/pages.yml`. Ignore `book/`, `mermaid.min.js`, `mermaid-init.js`.
+- `docs/css/custom.css` must include: canonical HELIX Origin palette tokens (`#090B12`, `#131627`, `#38BDF8`, `#818CF8`, `#F43F5E`, `#22C55E`), Source Sans 3 / Source Code Pro fonts, `--content-max-width: 1100px`, 78ch prose cap, word-wrap/overflow protection, fixed table layout with compact padding, centered media/mermaid, code wrap (`pre-wrap`), and mobile `@media (max-width: 620px)` tightening.
+- README Badges: Use standardized HTML `<p><a href="..."><img src="https://img.shields.io/..." alt="..." height="22" /></a></p>` with `style=flat-square&labelColor=090b12` and `#38bdf8` / `#818cf8` / `#f43f5e` palette accents (dynamic workflow colors for `CI` & `Docs`).
+- Workflow: cache mdbook+mdbook-mermaid, run `mdbook-mermaid install .` then `mdbook build`, upload `book/`.
+
+## Complete Branding Kit (.github/branding/)
+- Standard layout across all HELIX Origin repos: `.github/social-preview.png` (`1280x640`) plus `.github/branding/` (`README.md`, `logo/`, `logo/png/`, `banners/`, `social/`).
+- Logos & icons (`logo/`): vector SVG + multi-resolution `.ico` / `favicon.ico` + PNGs in `16`, `24`, `32`, `48`, `64`, `128`, `192`, `256`, `512`, and `1024` px sizes (`logo/png/`).
+- Banners & social cards: banners (`1280x320` README header, `1500x500` X/Twitter, `1600x400`, `1920x480`, `2560x640`), social previews (`1280x640` GitHub, `1200x630` OpenGraph, `1200x675` X/Twitter), and avatars (`400x400`, `512x512`). For desktop/GUI apps, embed real captured application screenshots in social previews when available.
+- Wiring & sync: embed `banners/readme-banner-1280x320.png` (or equivalent header banner) in `README.md`; wire generated icons into app targets (`build/icons/`), plugins (`assets/logo.png`), and mdBook (`theme/favicon.png` and `theme/favicon.svg`); sync hub card assets (`HELIX-Origin-Dev.github.io/assets/img/repos/<repo>.png` `256x256` and `<repo>.preview.png` `1280x640`) alongside `assets/js/config.js`.
+
+## Org hub/profile sync (when repos change)
+- Hub (`HELIX-Origin-Dev.github.io`, zero-build): update `assets/js/config.js` `repoMeta` (featured/category/fallbackDescription/docsTitle/icon/topics); keep meta repos excluded; add `assets/img/repos/<repo>.png` (256x256) and `assets/img/repos/<repo>.preview.png` (1280x640), plus `.github/social-preview.png` (1280x640, uploaded manually in GitHub settings). Don't hand-edit `data/status.json`.
+- Org profile (`HELIX-Origin-Dev/.github`): keep `profile/README.md`, `discussions/seed.json`, issue templates/community health in sync with current flagship repos/domains. No secrets/local paths in tracked files.
+
+## Safety
+- Never commit secrets/tokens. Keep README/release markdown rendering XSS-safe. Always ask for explicit user approval before running mutating Pages/API changes via `gh`.

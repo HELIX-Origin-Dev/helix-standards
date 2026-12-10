@@ -1,0 +1,23 @@
+# Documentation build outputs
+book/
+mermaid.min.js
+mermaid-init.js
+
+# Local scratch & continuity artifacts
+HANDOFF.md
+research/
+
+# Secrets, environment files & signing material
+.env
+.env.*
+!.env.example
+*.pfx
+*.key
+
+# Logs & OS / editor files
+logs/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

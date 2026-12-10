@@ -1,0 +1,90 @@
+<p align="center">
+  <img src=".github/branding/banners/readme-banner-1280x320.png" alt="HELIX Standards Banner" width="100%" />
+</p>
+
+# HELIX Standards
+
+<p>
+  <a href="https://github.com/HELIX-Origin-Dev/helix-standards/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/helix-standards/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=090b12" alt="CI" height="22" /></a>
+  <a href="https://helix-standards.helix-origin.club/"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/helix-standards/pages.yml?branch=main&amp;label=Docs&amp;style=flat-square&amp;labelColor=090b12" alt="Docs" height="22" /></a>
+  <a href="https://github.com/HELIX-Origin-Dev/helix-standards"><img src="https://img.shields.io/badge/Plugin-Antigravity-818cf8?style=flat-square&amp;labelColor=090b12" alt="Antigravity Plugin" height="22" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=flat-square&amp;labelColor=090b12" alt="License: MIT" height="22" /></a>
+</p>
+
+Official **HELIX Origin** Antigravity plugin containing always-on global engineering rules, cross-OS security baselines, non-blocking UI/worker architecture standards, Git/GitHub CLI guardrails, and operational release skills.
+
+- **Documentation:** [helix-standards.helix-origin.club](https://helix-standards.helix-origin.club/)
+- **HELIX Origin Portal:** [www.helix-origin.club](https://www.helix-origin.club/)
+- **Brand Kit:** [.github/branding/README.md](.github/branding/README.md)
+- **Roadmap:** [ROADMAP.md](ROADMAP.md)
+
+## Quick Install
+
+### Option 1: Direct Clone (1-Command Updates via `git pull`)
+
+**Windows (CMD / PowerShell):**
+
+```powershell
+git clone https://github.com/HELIX-Origin-Dev/helix-standards.git "$env:USERPROFILE\.gemini\config\plugins\helix-standards"
+```
+
+**macOS / Linux:**
+
+```bash
+git clone https://github.com/HELIX-Origin-Dev/helix-standards.git "${HOME}/.gemini/config/plugins/helix-standards"
+```
+
+### Option 2: Clone Anywhere & Run the Installer Script
+
+Clone the repository into any workspace directory, then run the cross-OS installer (supports copy mode or live junction/symlink mode):
+
+**Windows (PowerShell):**
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1
+# Optional live-linked junction for development:
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Link -CleanLegacy
+```
+
+**Windows (CMD):**
+
+```bat
+scripts\install.bat
+```
+
+**macOS / Linux:**
+
+```bash
+./scripts/install.sh
+# Optional symlink mode:
+./scripts/install.sh --link --clean-legacy
+```
+
+## Configurable Paths
+
+Both installers avoid hardcoded machine paths and honor environment variables and CLI overrides:
+
+| Setting | Environment Variable | PowerShell Flag | Bash Flag | Default |
+|---|---|---|---|---|
+| Antigravity config root | `ANTIGRAVITY_CONFIG_DIR` | `-ConfigDir` | `--config-dir` | `%USERPROFILE%\.gemini\config` / `${HOME}/.gemini/config` |
+| Plugins directory | `ANTIGRAVITY_PLUGINS_DIR` | `-PluginsDir` | `--plugins-dir` | `<ConfigDir>/plugins` |
+| Plugin folder name | `HELIX_STANDARDS_PLUGIN_NAME` | `-PluginName` | `--plugin-name` | `helix-standards` |
+| Full target install path | `HELIX_STANDARDS_TARGET_DIR` | `-TargetDir` | `--target` | `<PluginsDir>/<PluginName>` |
+
+## Included Rules & Skills
+
+| Type | Name | Purpose |
+|---|---|---|
+| Rule (`always_on`) | [helix-standards](rules/helix-standards.md) | Execution anti-loop discipline, non-blocking UI/worker standard, per-OS security compliance, Git/GitHub CLI rules, secret hygiene, and HELIX branding standards |
+| Skill | [git-gh-ops](skills/git-gh-ops/SKILL.md) | Cross-shell Git/GitHub CLI invocation, `.gitignore` hygiene, mutation approval protocol, verified `gh` JSON fields, and release publishing |
+| Skill | [helix-platform](skills/helix-platform/SKILL.md) | GitHub Pages Actions deployments, `*.helix-origin.club` subdomains, mdBook standards, and org hub/profile sync |
+| Skill | [release](skills/release/SKILL.md) | Semantic release preparation guardrails |
+| Skill | [release-notes](skills/release-notes/SKILL.md) | SemVer proposal & structured emoji release notes generation |
+| Skill | [research](skills/research/SKILL.md) | Opt-in online research with local research log template |
+| Skill | [verify](skills/verify/SKILL.md) | Proportionate local git/secret/check verification without looping |
+
+## Local Validation
+
+```bash
+node scripts/validate.mjs
+```

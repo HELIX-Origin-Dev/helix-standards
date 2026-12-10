@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to **HELIX Standards** will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Standalone Antigravity plugin repository layout (`plugin.json`, `assets/`, `rules/`, `skills/`, `LICENSE`, `.gitignore`).
+- Always-on global engineering, per-OS security, non-blocking UI/worker, complete `.github/branding/` kit, and Git/GitHub CLI rules (`rules/helix-standards.md`).
+- Bundled operational skills: `git-gh-ops`, `helix-platform`, `release`, `release-notes`, `research`, and `verify`.
+- Configurable cross-OS installers (`scripts/install.ps1`, `scripts/install.bat`, `scripts/install.sh`) supporting custom target/config directories, copy mode, and junction/symlink mode (`-Link` / `--link`).
+- Manifest, skill frontmatter, and path-hygiene validator (`scripts/validate.mjs`) plus GitHub Actions CI & run-cleanup workflows.
+- Canonical mdBook GitHub Pages documentation site (`book.toml`, `docs/`, `docs/health`, `theme/`, and `.github/workflows/pages.yml`) targeting `helix-standards.helix-origin.club`.
+- Complete `.github/branding/` kit standard (rules, `helix-platform` skill, and mdBook docs) alongside 27 generated repo assets and community health files (`SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `ROADMAP.md`).

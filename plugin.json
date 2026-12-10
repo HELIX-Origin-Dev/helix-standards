@@ -1,0 +1,21 @@
+{
+  "name": "helix-standards",
+  "displayName": "HELIX Standards",
+  "version": "1.1.0",
+  "description": "HELIX Origin global engineering rules, Git/GitHub CLI operational guardrails, release workflows, and platform standards.",
+  "logo": "assets/logo.png",
+  "author": {
+    "name": "HELIX Origin",
+    "url": "https://www.helix-origin.club/"
+  },
+  "homepage": "https://helix-standards.helix-origin.club/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HELIX-Origin-Dev/helix-standards.git"
+  },
+  "suggestedPrompts": [
+    "Verify local changes and check git/gh hygiene before committing",
+    "Prepare semantic release notes and check GitHub Actions release artifacts",
+    "Audit this repository against HELIX Origin platform and security standards"
+  ]
+}

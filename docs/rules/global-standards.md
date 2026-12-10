@@ -1,0 +1,50 @@
+# Engineering & Security Standards
+
+`rules/helix-standards.md` is marked `trigger: always_on`, so every rule listed here is active automatically across all workspaces when the **HELIX Standards** plugin is enabled.
+
+## Execution Discipline (Anti-Loop / Low-Noise)
+
+- Implement routine edits directly without ceremony (`HANDOFF.md` or formal research logs are only used when resuming multi-session work or explicitly requested).
+- Never repeat the same failing command or tool call unchanged; after 2 failures, stop, report the blocker, and switch approaches.
+- Prefer built-in file tools (`read_file`, `edit_file`, `write_file`) over shell commands for file edits.
+- Re-read modified files and run relevant local checks/tests after meaningful edits, reporting clearly what ran vs. what remains unverified.
+
+## Non-Blocking UI & Background Workers
+
+Desktop and web UIs must initialize in-memory and render immediately without blocking the main/UI thread on disk, crypto, archive packing, or network I/O. Heavy CPU, filesystem, or cryptographic tasks must be offloaded to async APIs or background threads/workers (`worker_threads`, Web Workers, or libuv async APIs).
+
+## Per-OS Security Compliance
+
+Every HELIX Origin application, script, CLI, and TUI must enforce native OS security defaults:
+
+| Target Platform | Baseline Requirements |
+|---|---|
+| **Windows** | `asInvoker` per-user installs, SHA-256 + RFC 3161 Authenticode signing, `%APPDATA%` vs `%LOCALAPPDATA%` separation, DPAPI / `safeStorage` encryption, atomic ACLs, safe reparse-point/junction handling, execution-policy hygiene |
+| **macOS** | Hardened Runtime, minimal `entitlements.mac.plist`, ATS (`NSAllowsArbitraryLoads: false`), Keychain / `safeStorage`, `~/Library/Application Support`, quarantine & codesign hygiene |
+| **Linux** | XDG Base Directory paths (`XDG_CONFIG_HOME` / `XDG_DATA_HOME`), `libsecret` / KWallet `safeStorage`, strict `chmod` permissions (no world-writable artifacts) |
+| **Android** | Android 11–16+ compliance: Scoped Storage, `PackageInstaller` / `FileProvider` (no raw `file://` URIs), minimal runtime permissions, HTTPS-only `network_security_config` |
+| **Electron WebViews** | `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`, strict CSP, deny-by-default `setPermissionRequestHandler`, popup & navigation allowlists |
+
+## Git & GitHub CLI Discipline
+
+- **Ask before mutating/destructive actions:** Never stage, commit, pull, fetch, push, tag, or mutate GitHub resources silently. Leave changes local and unstaged until approved (or explicitly requested).
+- **Target explicitly:** Always use `git -C "<repo-path>"` and `gh <cmd> -R <owner>/<repo>` rather than chained `cd` / `Set-Location`.
+- **Match host shell syntax:** Avoid `&&` and `||` in Windows PowerShell 5.1; use `;` with `$LASTEXITCODE` checks, and label CMD-only `&&` snippets explicitly.
+- **Verify `.gitignore` before staging:** Run `git status --short` to ensure new tracked folders (e.g., `scripts/release/`) are visible and no `.env*`, `.pfx`, `logs/`, `/release/`, `HANDOFF.md`, or `research/` artifacts are included.
+- **Separate local & remote calls:** Keep local mutations (`add`, `commit`, `tag`) separate from remote calls (`git push`, `gh`).
+- **Verify `gh` flags:** Never guess `--json` field names; pass multiline notes/bodies via `--notes-file` / `--body-file`.
+
+## Canonical HELIX Origin Branding Tokens
+
+| Token | Hex | Role |
+|---|---|---|
+| Deep Space | `#090B12` | Primary dark background & Shields.io badge `labelColor` |
+| Elevated Card | `#131627` | Cards, panels, and dark documentation surfaces |
+| Helix Sky | `#38BDF8` | Primary informational accent & license badges |
+| Helix Indigo | `#818CF8` | Secondary accent & plugin badges |
+| Helix Crimson | `#F43F5E` | Flagship accent & heading rule highlights |
+| Passing Mint | `#22C55E` | Passing build / health status indicators |
+
+GitHub README badges use uniform `height="22"` HTML `<img>` tags (`style=flat-square&labelColor=090b12`) omitting `width` to preserve aspect ratio.
+
+Every HELIX Origin repository also maintains a complete branding kit under `.github/branding/` (`README.md`, `logo/` with SVG, `.ico`/`favicon.ico`, and `16`–`1024` px PNGs, `banners/`, and `social/`) plus `.github/social-preview.png` (`1280x640`), wiring generated icons cleanly into app (`build/icons/`), plugin (`assets/logo.png`), and docs (`theme/favicon.{png,svg}`) targets. See [HELIX Platform & Org Sync](../skills/helix-platform.md) for the exact asset layout.

@@ -1,0 +1,34 @@
+# HELIX Platform & Pages (`helix-platform`)
+
+The `helix-platform` skill codifies deployment, domain routing, mdBook styling, and portal synchronization rules across all `HELIX-Origin-Dev` repositories.
+
+## GitHub Pages & Subdomain Architecture
+
+- **Actions-Only Deployment:** Every Pages site deploys via `actions/configure-pages` + `upload-pages-artifact` + `deploy-pages` (`build_type: "workflow"`), with HTTPS enforcement (`https_enforced: true`).
+- **Wildcard Routing:** `*.helix-origin.club` automatically routes `<repo>.helix-origin.club` (and `www.helix-origin.club` for `HELIX-Origin-Dev.github.io`), requiring no per-repo DNS records beyond aligning `docs/CNAME`, `book.toml`, and the repository homepage URL.
+- **Static Health Endpoint:** Publishing `docs/health` into the built `book/health` root allows Cloudflare edge health checks (`health.helix-origin.club`) to verify every project documentation domain uniformly.
+
+## Canonical mdBook Layout
+
+Every documentation site under `HELIX-Origin-Dev` includes:
+
+- `book.toml` configured with `src = "docs"`, `build-dir = "book"`, `create-missing = false`, `rust` light theme, `navy` dark theme, and `[preprocessor.mermaid]`.
+- `docs/SUMMARY.md`, `docs/index.md`, `docs/CNAME`, `docs/health`, and `docs/css/custom.css`.
+- `theme/favicon.png` and `theme/favicon.svg`.
+- `.github/workflows/pages.yml` caching `mdbook` and `mdbook-mermaid` binaries and setting `book/.nojekyll`.
+
+## Complete Branding Kit (`.github/branding/`)
+
+Every repository ships a complete `.github/branding/` kit plus a root `.github/social-preview.png` (`1280x640`):
+
+- **Logos & Icons (`.github/branding/logo/`):** Scalable SVG, multi-resolution `.ico` and `favicon.ico`, and PNG exports under `logo/png/` at `16`, `24`, `32`, `48`, `64`, `128`, `192`, `256`, `512`, and `1024` px.
+- **Banners (`.github/branding/banners/`):** `1280x320` README header, `1500x500` X/Twitter, `1600x400`, `1920x480`, and `2560x640`.
+- **Social Cards & Avatars (`.github/branding/social/`):** `1280x640` GitHub social preview, `1200x630` OpenGraph card, `1200x675` X/Twitter card, and `400x400` / `512x512` avatars (incorporating real app screenshots for desktop/GUI projects when available).
+- **Wiring:** Embed the README banner in `README.md` and copy generated icons into `build/icons/`, `assets/logo.png`, and `theme/favicon.{png,svg}` as applicable.
+
+## Org Hub & Profile Synchronization
+
+Whenever flagship projects or site metadata change:
+
+- Update `assets/js/config.js` (`repoMeta`), `assets/img/repos/<repo>.png` (`256x256`), and `assets/img/repos/<repo>.preview.png` (`1280x640`) in `HELIX-Origin-Dev.github.io` (leaving automated `data/status.json` intact).
+- Keep `profile/README.md` and `discussions/seed.json` in `HELIX-Origin-Dev/.github` aligned with active repositories and domains.
