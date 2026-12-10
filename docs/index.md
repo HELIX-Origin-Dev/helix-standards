@@ -2,11 +2,11 @@
 
 Welcome to the documentation for **HELIX Standards**, the official **HELIX Origin** Antigravity plugin providing always-on engineering guardrails, cross-OS security baselines, non-blocking UI/worker architecture rules, Git/GitHub CLI discipline, and operational skills.
 
-<p>
-  <a href="https://github.com/HELIX-Origin-Dev/helix-standards/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/helix-standards/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=090b12" alt="CI" height="22" /></a>
-  <a href="https://github.com/HELIX-Origin-Dev/helix-standards/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/helix-standards/pages.yml?branch=main&amp;label=Docs&amp;style=flat-square&amp;labelColor=090b12" alt="Docs" height="22" /></a>
-  <a href="https://github.com/HELIX-Origin-Dev/helix-standards"><img src="https://img.shields.io/badge/Plugin-Antigravity-818cf8?style=flat-square&amp;labelColor=090b12" alt="Antigravity Plugin" height="22" /></a>
-  <a href="https://github.com/HELIX-Origin-Dev/helix-standards/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=flat-square&amp;labelColor=090b12" alt="License: MIT" height="22" /></a>
+<p class="hx-badges">
+  <a href="https://github.com/HELIX-Origin-Dev/helix-standards/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/helix-standards/ci.yml?branch=main&amp;label=CI&amp;style=plastic&amp;labelColor=090b12" alt="CI" height="22" /></a>
+  <a href="https://github.com/HELIX-Origin-Dev/helix-standards/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/helix-standards/pages.yml?branch=main&amp;label=Docs&amp;style=plastic&amp;labelColor=090b12" alt="Docs" height="22" /></a>
+  <a href="https://github.com/HELIX-Origin-Dev/helix-standards"><img src="https://img.shields.io/badge/Plugin-Antigravity-818cf8?style=plastic&amp;labelColor=090b12" alt="Antigravity Plugin" height="22" /></a>
+  <a href="https://github.com/HELIX-Origin-Dev/helix-standards/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=plastic&amp;labelColor=090b12" alt="License: MIT" height="22" /></a>
 </p>
 
 ## Architecture & Discovery

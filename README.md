@@ -5,10 +5,10 @@
 # HELIX Standards
 
 <p>
-  <a href="https://github.com/HELIX-Origin-Dev/helix-standards/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/helix-standards/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;labelColor=090b12" alt="CI" height="22" /></a>
-  <a href="https://helix-standards.helix-origin.club/"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/helix-standards/pages.yml?branch=main&amp;label=Docs&amp;style=flat-square&amp;labelColor=090b12" alt="Docs" height="22" /></a>
-  <a href="https://github.com/HELIX-Origin-Dev/helix-standards"><img src="https://img.shields.io/badge/Plugin-Antigravity-818cf8?style=flat-square&amp;labelColor=090b12" alt="Antigravity Plugin" height="22" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=flat-square&amp;labelColor=090b12" alt="License: MIT" height="22" /></a>
+  <a href="https://github.com/HELIX-Origin-Dev/helix-standards/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/helix-standards/ci.yml?branch=main&amp;label=CI&amp;style=plastic&amp;labelColor=090b12" alt="CI" height="22" /></a>
+  <a href="https://helix-standards.helix-origin.club/"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/helix-standards/pages.yml?branch=main&amp;label=Docs&amp;style=plastic&amp;labelColor=090b12" alt="Docs" height="22" /></a>
+  <a href="https://github.com/HELIX-Origin-Dev/helix-standards"><img src="https://img.shields.io/badge/Plugin-Antigravity-818cf8?style=plastic&amp;labelColor=090b12" alt="Antigravity Plugin" height="22" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=plastic&amp;labelColor=090b12" alt="License: MIT" height="22" /></a>
 </p>
 
 Official **HELIX Origin** Antigravity plugin containing always-on global engineering rules, cross-OS security baselines, non-blocking UI/worker architecture standards, Git/GitHub CLI guardrails, and operational release skills.

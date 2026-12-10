@@ -45,6 +45,6 @@ Every HELIX Origin application, script, CLI, and TUI must enforce native OS secu
 | Helix Crimson | `#F43F5E` | Flagship accent & heading rule highlights |
 | Passing Mint | `#22C55E` | Passing build / health status indicators |
 
-GitHub README badges use uniform `height="22"` HTML `<img>` tags (`style=flat-square&labelColor=090b12`) omitting `width` to preserve aspect ratio.
+GitHub README badges use uniform `height="22"` HTML `<img>` tags (`style=plastic&labelColor=090b12`) omitting `width` to preserve aspect ratio.
 
 Every HELIX Origin repository also maintains a complete branding kit under `.github/branding/` (`README.md`, `logo/` with SVG, `.ico`/`favicon.ico`, and `16`–`1024` px PNGs, `banners/`, and `social/`) plus `.github/social-preview.png` (`1280x640`), wiring generated icons cleanly into app (`build/icons/`), plugin (`assets/logo.png`), and docs (`theme/favicon.{png,svg}`) targets. See [HELIX Platform & Org Sync](../skills/helix-platform.md) for the exact asset layout.
