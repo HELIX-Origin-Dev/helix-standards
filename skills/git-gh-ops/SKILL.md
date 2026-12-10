@@ -21,6 +21,10 @@ Apply this runbook whenever running `git` or `gh` commands, especially across mu
 - **Split local vs. remote/network execution:**
   - Never combine local git mutations (`add`, `commit`, `tag`) and remote network commands (`git push`, `gh ...`) in the same command call.
   - Keep local commands clean and atomic, and run remote `git push` or `gh` calls as separate single-purpose steps.
+- **Sandbox boundary for `git` vs. `gh` (`BypassSandbox`):**
+  - **Local `git` (`BypassSandbox: false`):** Run `status`, `diff`, `log`, `tag --list`, `add`, `commit`, and `tag` inside the sandbox.
+  - **Remote `git` & all `gh` commands (`BypassSandbox: true` on first try):** Always run `git push/pull/fetch/clone` and all `gh` commands directly with `BypassSandbox: true` without probing the sandbox first (`gh` reads external `GH_CONFIG_DIR` auth config which fails with `Access is denied` inside the sandbox, and remote `git` cannot reach `github.com` without network).
+  - **Multi-repo push batching:** Once approved for multiple repos, push them sequentially in a single unsandboxed command (checking `$LASTEXITCODE`) rather than firing N parallel approval prompts.
 - **Pass multiline text via file:** Always pass multiline release notes, PR bodies, or issue bodies using `--notes-file "<path>"` or `--body-file "<path>"` rather than inline quoted newlines.
 
 ## 2. Pre-Commit & `.gitignore` Hygiene Checklist

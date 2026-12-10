@@ -14,6 +14,9 @@ The `git-gh-ops` skill provides a strict cross-shell operational runbook for `gi
 4. **Verified `gh` Flags & JSON Fields**
    - Never guess `--json` field names; `gh release view` supports `name,tagName,isDraft,isPrerelease,publishedAt,assets,url` (use `gh release list` to inspect the Latest badge).
    - Always supply multiline release notes, PR descriptions, or issue bodies using `--notes-file` or `--body-file`.
+5. **Direct Unsandboxed Remote & Auth Execution**
+   - Run purely local `git` commands (`status`, `diff`, `log`, `add`, `commit`, `tag`) inside the sandbox.
+   - Run `gh` CLI commands (which read external `GH_CONFIG_DIR` auth config) and remote `git` network commands (`push`, `pull`, `fetch`, `clone`) directly outside the sandbox (`BypassSandbox: true`) on the first attempt without probing the sandbox first, and batch approved multi-repo pushes sequentially in one command.
 
 ## Standard Release Tag & Publish Flow
 
