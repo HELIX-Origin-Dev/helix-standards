@@ -15,3 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Manifest, skill frontmatter, and path-hygiene validator (`scripts/validate.mjs`) plus GitHub Actions CI & run-cleanup workflows.
 - Canonical mdBook GitHub Pages documentation site (`book.toml`, `docs/`, `docs/health`, `theme/`, and `.github/workflows/pages.yml`) targeting `helix-standards.helix-origin.club`.
 - Complete `.github/branding/` kit standard (rules, `helix-platform` skill, and mdBook docs) alongside 27 generated repo assets and community health files (`SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `ROADMAP.md`).
+
+## [1.1.1] - 2026-12-11
+
+### Changed
+- Standardized the master logo border to the org-wide frame (rounded rect inset 40, radius 220, 28px gradient stroke @1024) via the new `scripts/assets/standardize-master-border.mjs`, and regenerated all branding icons (PNG size set and ICOs) via the new `scripts/assets/generate-icons.mjs`. Plugin `assets/logo.png` refreshed from the standardized master.
+- Regenerated all social cards (GitHub, OpenGraph, X/Twitter) and platform banners as **brand-only assets** with no UI screenshots or version numbers, via per-repo `generate-social-preview.mjs`/`generate-banners.mjs` generators.
