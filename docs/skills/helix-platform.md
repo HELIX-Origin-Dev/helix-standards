@@ -26,6 +26,13 @@ Every repository ships a complete `.github/branding/` kit plus a root `.github/s
 - **Social Cards & Avatars (`.github/branding/social/`):** `1280x640` GitHub social preview, `1200x630` OpenGraph card, `1200x675` X/Twitter card, and `400x400` / `512x512` avatars (incorporating real app screenshots for desktop/GUI projects when available).
 - **Wiring:** Embed the README banner in `README.md` and copy generated icons into `build/icons/`, `assets/logo.png`, and `theme/favicon.{png,svg}` as applicable.
 
+## Repo Automation, Root Files & Agent Support
+
+- **Automation suite (mandatory, every repo):** canonical copies in this repo's `templates/automation/` — path PR labeling, label-taxonomy sync (`labels.yml` upsert), stale hygiene (60d/14d, `pinned`/`security` exempt), triage auto-assign to `@og-nimbi`, Dependabot (weekly grouped; npm where `package.json` exists) with patch/minor auto-merge after checks, issue forms + PR template + `CODEOWNERS`, CodeQL for JS/TS repos. Privileged workflows use `${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}` and the plain `pull_request` trigger (never `pull_request_target` — blocked by default in public repos). Pin `setup-node` to the latest LTS and keep `actions/*` at latest majors.
+- **Modular tests (PowerShell repos):** thin runner + `_harness.ps1` + per-area `*.Tests.ps1` suites with `-Filter` targeted runs (starters in `templates/tests/`); no monolithic test scripts; green on PS 5.1 + 7.
+- **Root files:** `README.md`, MIT `LICENSE`, `CHANGELOG.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.gitignore` everywhere; mdBook/branding sets on project sites. Hub and org-profile repos are explicitly excluded from the mdBook/docs set (no `docs/`/`book.toml`). `.gitignore` must always cover local agent artifacts (`/.opencode/`, `AGENTS.md`, `HANDOFF.md`, `CLAUDE.md`, `/.cursor/`, `/.continue/`) — never tracked, untrack on sight.
+- **Agent integrations & TUI:** distribution templates for all major agents (Antigravity installers, universal `AGENTS.md`, Claude Code, Copilot, Cursor) in `templates/agents/`, plus a cross-platform two-pane TUI (`tools/Start-HelixStandardsTui.ps1`, `.cmd`/`.sh` launchers) browsing rules/skills/agents/templates/docs on Windows, Linux, and macOS.
+
 ## Org Hub & Profile Synchronization
 
 Whenever flagship projects or site metadata change:
