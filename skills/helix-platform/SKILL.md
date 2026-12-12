@@ -32,6 +32,21 @@ Use when creating, configuring, or auditing GitHub Pages, mdBook sites, or HELIX
 ## Repo topics (mandatory for every repo)
 - Apply GitHub topics at repo creation and keep them current (verify: `gh api repos/<owner>/<repo>/topics` with the mercy-preview header). Required: `helix-origin` on every repo, plus ≥1 category-defining topic the Cloudflare health endpoint maps to the project's category (`electron` → Apps, `windows`+`powershell`/`tui` → Windows Tools, `plugin` → Plugins, `portal`/`github-pages` → Portal; health discovery is `dns+github` with a 300s cache, each site entry exposes `topics` + derived `category`), plus factual stack/domain topics mirroring hub `repoMeta.topics`. Max 20 topics, lowercase kebab-case. Empty topics break health categorization and hub cards — treat topic application as part of repo creation/rename/stack-change, not an afterthought.
 
+## Repo automation suite (mandatory, every repo)
+Canonical files live in `templates/automation/` — copy and adapt per repo type (npm variant of `dependabot.yml` only where `package.json` exists; CodeQL only where JS/TS exists):
+- `.github/labeler.yml` + `workflows/labeler.yml` — path-based PR labels on the plain `pull_request` trigger (never `pull_request_target`: blocked by default in public repos since Dec 2026 → `startup_failure`); same-repo job guard so fork PRs skip cleanly.
+- `.github/labels.yml` + `workflows/label-sync.yml` — standard label taxonomy upserted via `github-script` on `labels.yml` changes to `main` + manual dispatch (upsert-only, never deletes).
+- `workflows/stale.yml` — 60d stale / 14d close, `pinned`+`security` exempt.
+- `workflows/triage.yml` — auto-assigns new issues/PRs to `@og-nimbi` (bots skipped).
+- `.github/dependabot.yml` + `workflows/dependabot-auto-merge.yml` — weekly grouped updates; patch/minor auto-merge after `gh pr checks --watch` passes (squash + `--delete-branch`), majors left for manual review.
+- `.github/ISSUE_TEMPLATE/` (bug/feature forms auto-applying `bug`/`enhancement`, `config.yml` with blank issues off + Discussions/Portal contact links), `.github/pull_request_template.md`, `.github/CODEOWNERS` (`* @og-nimbi`) — preserve richer repo-local templates where they exist (e.g. LZ Launcher).
+- `workflows/codeql.yml` — JavaScript/TypeScript repos only, `build-mode: none`, push/PR on JS paths + weekly schedule.
+Token pattern: privileged workflows pass `${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}` (labeler/stale `repo-token`, github-script `github-token`, auto-merge `GH_TOKEN`). Pin `setup-node` to the latest LTS Node (check nodejs.org `dist/index.json` for the newest `lts` entry) and keep `actions/*` at latest majors org-wide; verify deprecation annotations disappear after bumps.
+
+## Root files, docs & gitignore (mandatory)
+Root set: `README.md`, `LICENSE` (MIT), `CHANGELOG.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.gitignore`; mdBook site set and branding kit per above. Exemptions: hub (no mdBook set; `status/` instead of `docs/`) and org-profile repo (`profile/README.md` as readme; no mdBook/changelog).
+`.gitignore` MUST contain `/.opencode/`, `AGENTS.md`, `HANDOFF.md`, `CLAUDE.md`, `/.cursor/`, `/.continue/` (plus `.env*`/`*.log` hygiene) — local agent artifacts are never tracked; untrack on sight (`git rm --cached`) and verify with `git status --short` before committing.
+
 ## Org hub/profile sync (when repos change)
 - Hub (`HELIX-Origin-Dev.github.io`, zero-build): update `assets/js/config.js` `repoMeta` (featured/category/fallbackDescription/docsTitle/icon/topics); keep meta repos excluded; add `assets/img/repos/<repo>.png` (256x256) and `assets/img/repos/<repo>.preview.png` (1280x640), plus `.github/social-preview.png` (1280x640, uploaded manually in GitHub settings). Don't hand-edit `data/status.json`.
 - Org profile (`HELIX-Origin-Dev/.github`): keep `profile/README.md`, `discussions/seed.json`, issue templates/community health in sync with current flagship repos/domains. No secrets/local paths in tracked files.

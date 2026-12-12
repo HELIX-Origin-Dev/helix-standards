@@ -1,0 +1,28 @@
+# GitHub Automation Templates (canonical)
+
+Copy these files into a repo's `.github/` when bootstrapping automation
+(mandatory per the repo automation suite standard in `rules/helix-standards.md`):
+
+| Template | Destination | Notes |
+|---|---|---|
+| `labeler.yml` | `.github/labeler.yml` | Path-based PR labels |
+| `labels.yml` | `.github/labels.yml` | Label taxonomy synced by `label-sync.yml` |
+| `workflows/labeler.yml` | `.github/workflows/labeler.yml` | Plain `pull_request` trigger only — never `pull_request_target` (blocked by default in public repos since Dec 2026) |
+| `workflows/label-sync.yml` | `.github/workflows/label-sync.yml` | Upserts `labels.yml` taxonomy |
+| `workflows/stale.yml` | `.github/workflows/stale.yml` | 60d stale / 14d close |
+| `workflows/triage.yml` | `.github/workflows/triage.yml` | Auto-assigns `@og-nimbi` |
+| `workflows/dependabot-auto-merge.yml` | `.github/workflows/dependabot-auto-merge.yml` | Patch/minor auto-merge after checks |
+| `dependabot.yml` | `.github/dependabot.yml` | GitHub Actions ecosystem (all repos) |
+| `dependabot.npm.yml` | `.github/dependabot.yml` (instead) | Adds weekly grouped npm updates — use only where `package.json` exists |
+| `workflows/codeql.yml` | `.github/workflows/codeql.yml` | JavaScript/TypeScript repos only |
+| `ISSUE_TEMPLATE/*.yml` | `.github/ISSUE_TEMPLATE/` | Skip when a repo already has richer templates |
+| `pull_request_template.md` | `.github/pull_request_template.md` | Skip when a repo already has one |
+| `CODEOWNERS` | `.github/CODEOWNERS` | `* @og-nimbi` |
+
+Privileged workflows pass `${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}`
+(elevated org token with default-token fallback). Pin `setup-node` to the
+latest LTS Node and keep `actions/*` at latest majors.
+
+After copying: commit as `feat(workflows): add PR/issue/label automation suite`,
+push, and confirm the **Sync Labels** run goes green (it fires automatically
+because `labels.yml` changed).
