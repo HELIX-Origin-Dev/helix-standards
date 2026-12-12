@@ -18,6 +18,8 @@ flowchart LR
     Repo["HELIX Standards Plugin Bundle"] --> Manifest["plugin.json (Name, Logo, Metadata)"]
     Repo --> AlwaysOn["rules/helix-standards.md (Always On)"]
     Repo --> OnDemand["skills/*/SKILL.md (Progressive Disclosure)"]
+    Repo --> Templates["templates/ (agents, automation, tests)"]
+    Repo --> Tui["tools/ TUI (Windows / Linux / macOS)"]
     AlwaysOn --> Guardrails["Execution, Per-OS Security & Git/gh Rules"]
     OnDemand --> Ops["git-gh-ops / helix-platform / release-notes / verify / research"]
 ```
@@ -26,7 +28,7 @@ flowchart LR
 
 - **[Installation & Reinstall](getting-started/installation.md)** — Set up HELIX Standards on a new Windows, macOS, or Linux workstation using direct `git clone` or configurable installer scripts.
 - **[Engineering & Security Standards](rules/global-standards.md)** — Full reference for always-on execution, UI threading, per-OS security, Git/GitHub CLI discipline, and branding standards.
-- **[Skills Overview](skills/index.md)** — Reference for all 6 bundled on-demand Antigravity skills.
+- **[Skills Overview](skills/index.md)** — Reference for all 6 bundled on-demand skills (agent-agnostic SKILL.md format).
 - **[Validation & GitHub Actions](contributing/validation-and-ci.md)** — Local schema/path-hygiene checks and automated CI/Pages/cleanup workflows.
 - **[Automation Templates](https://github.com/HELIX-Origin-Dev/helix-standards/tree/main/templates/automation)** — PR/issue/label automation suite (labeler, label sync, stale, triage, Dependabot auto-merge, CodeQL) in `templates/automation/`.
 - **[Agent Integrations](https://github.com/HELIX-Origin-Dev/helix-standards/tree/main/templates/agents)** — Distribution templates for all major agents in `templates/agents/`, browsable via the cross-platform TUI in `tools/`.

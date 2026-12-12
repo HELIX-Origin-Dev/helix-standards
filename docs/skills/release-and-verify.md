@@ -19,4 +19,4 @@ Runs proportionate, non-looping local hygiene verification on workspace changes:
 
 ## Pre-Edit Research (`research`)
 
-Optional online verification skill for unfamiliar APIs, schemas, or OS security behaviors when requested. Stores structured notes locally in ignored research logs (`skills/research/references/research-log.md`) so findings never leak into tracked project documentation.
+Optional online verification skill for unfamiliar APIs, schemas, or OS security behaviors when requested. Stores structured notes in local research logs that stay gitignored and untracked (template at `skills/research/references/research-log.md`) so findings never leak into tracked project documentation.

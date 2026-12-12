@@ -47,6 +47,17 @@ scripts\install.bat
 > [!NOTE]
 > Both `install.ps1` and `install.sh` check for directory junctions/symlinks safely before replacing an existing installation target, ensuring linked source repository contents are never deleted.
 
+## Option 3: Other Agents (OpenCode, Claude Code, Codex, Cursor, Copilot)
+
+Copy the matching distribution template from `templates/agents/` in this repo into your project's agent configuration location (see `templates/agents/README.md` for the exact target paths). The templates are short pointers to the canonical `rules/helix-standards.md`, so updates flow from this repo.
+
+To browse everything interactively — rules, skills, agent integrations, templates, and docs — run the cross-platform TUI (PowerShell 7+ on Windows, Linux, and macOS):
+
+```bash
+pwsh -File tools/Start-HelixStandardsTui.ps1          # or tools/Start-HelixStandardsTui.sh
+pwsh -File tools/Start-HelixStandardsTui.ps1 -List    # headless catalog
+```
+
 ## Configurable Path Options
 
 Neither installer requires hardcoded machine paths. Override defaults with environment variables or CLI flags:

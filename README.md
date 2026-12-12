@@ -7,18 +7,18 @@
 <p>
   <a href="https://github.com/HELIX-Origin-Dev/helix-standards/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/helix-standards/ci.yml?branch=main&amp;label=CI&amp;style=plastic&amp;labelColor=090b12" alt="CI" height="22" /></a>
   <a href="https://helix-standards.helix-origin.club/"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/helix-standards/pages.yml?branch=main&amp;label=Docs&amp;style=plastic&amp;labelColor=090b12" alt="Docs" height="22" /></a>
-  <a href="https://github.com/HELIX-Origin-Dev/helix-standards"><img src="https://img.shields.io/badge/Plugin-Antigravity-818cf8?style=plastic&amp;labelColor=090b12" alt="Antigravity Plugin" height="22" /></a>
+  <a href="https://github.com/HELIX-Origin-Dev/helix-standards"><img src="https://img.shields.io/badge/Agents-All_Major_Agents-818cf8?style=plastic&amp;labelColor=090b12" alt="All major agents" height="22" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=plastic&amp;labelColor=090b12" alt="License: MIT" height="22" /></a>
 </p>
 
-Official **HELIX Origin** Antigravity plugin containing always-on global engineering rules, cross-OS security baselines, non-blocking UI/worker architecture standards, Git/GitHub CLI guardrails, and operational release skills.
+Official **HELIX Origin** standards bundle for all major coding agents (Antigravity, OpenCode, Claude Code, Codex, Cursor, Copilot) containing always-on global engineering rules, cross-OS security baselines, non-blocking UI/worker architecture standards, Git/GitHub CLI guardrails, repo automation templates, and operational skills — browsable via the cross-platform TUI in `tools/`.
 
 - **Documentation:** [helix-standards.helix-origin.club](https://helix-standards.helix-origin.club/)
 - **HELIX Origin Portal:** [www.helix-origin.club](https://www.helix-origin.club/)
-- **Brand Kit:** [.github/branding/README.md](.github/branding/README.md)
-- **Roadmap:** [ROADMAP.md](ROADMAP.md)
 
 ## Quick Install
+
+> The options below install the Antigravity plugin layout. For other agents (OpenCode, Claude Code, Codex, Cursor, Copilot), copy the matching template from [`templates/agents/`](templates/agents/README.md) instead — see [Agent Integrations & TUI Browser](#agent-integrations--tui-browser) below.
 
 ### Option 1: Direct Clone (1-Command Updates via `git pull`)
 
@@ -75,7 +75,7 @@ Both installers avoid hardcoded machine paths and honor environment variables an
 
 | Type | Name | Purpose |
 |---|---|---|
-| Rule (`always_on`) | [helix-standards](rules/helix-standards.md) | Execution anti-loop discipline, non-blocking UI/worker standard, per-OS security compliance, Git/GitHub CLI rules, secret hygiene, and HELIX branding standards |
+| Rule (`always_on`) | [helix-standards](rules/helix-standards.md) | Execution anti-loop discipline, per-OS security compliance, Git/GitHub CLI + branch-lifecycle rules, secret/agent-artifact hygiene, repo topics/root-files/automation standards, and HELIX branding |
 | Skill | [git-gh-ops](skills/git-gh-ops/SKILL.md) | Cross-shell Git/GitHub CLI invocation, `.gitignore` hygiene, mutation approval protocol, verified `gh` JSON fields, and release publishing |
 | Skill | [helix-platform](skills/helix-platform/SKILL.md) | GitHub Pages Actions deployments, `*.helix-origin.club` subdomains, mdBook standards, and org hub/profile sync |
 | Skill | [release](skills/release/SKILL.md) | Semantic release preparation guardrails |
@@ -96,6 +96,22 @@ pwsh -File tools/Start-HelixStandardsTui.ps1 -List -Json -Category agents
 ```
 
 Linux/macOS launcher: `tools/Start-HelixStandardsTui.sh` (requires `pwsh` on PATH).
+
+## Project Structure
+
+```text
+helix-standards/
+├── plugin.json                  # Antigravity plugin manifest (name, version, logo)
+├── rules/helix-standards.md     # Always-on global rules (canonical source)
+├── skills/                      # On-demand skills (git-gh-ops, helix-platform, release, release-notes, research, verify)
+├── templates/
+│   ├── agents/                  # Per-agent distribution templates (AGENTS.md, CLAUDE.md, Copilot, Cursor)
+│   ├── automation/              # Repo automation suite templates (labeler, stale, triage, Dependabot, CodeQL)
+│   └── tests/                   # Modular PowerShell test harness/runner starters
+├── tools/                       # Cross-platform standards TUI (Start-HelixStandardsTui.ps1/.cmd/.sh)
+├── scripts/                     # validate.mjs + cross-OS installers (install.ps1/.bat/.sh)
+└── docs/                        # mdBook documentation site
+```
 
 ## Local Validation
 
