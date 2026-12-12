@@ -1,11 +1,11 @@
 # HELIX Standards
 
-Welcome to the documentation for **HELIX Standards**, the official **HELIX Origin** Antigravity plugin providing always-on engineering guardrails, cross-OS security baselines, non-blocking UI/worker architecture rules, Git/GitHub CLI discipline, and operational skills.
+Welcome to the documentation for **HELIX Standards**, the official **HELIX Origin** standards bundle for all major coding agents (Antigravity, OpenCode, Claude Code, Codex, Cursor, Copilot) providing always-on engineering guardrails, cross-OS security baselines, non-blocking UI/worker architecture rules, Git/GitHub CLI discipline, repo automation templates, and operational skills — browsable via the cross-platform standards TUI (`tools/Start-HelixStandardsTui.ps1`).
 
 <p class="hx-badges">
   <a href="https://github.com/HELIX-Origin-Dev/helix-standards/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/helix-standards/ci.yml?branch=main&amp;label=CI&amp;style=plastic&amp;labelColor=090b12" alt="CI" height="22" /></a>
   <a href="https://github.com/HELIX-Origin-Dev/helix-standards/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/helix-standards/pages.yml?branch=main&amp;label=Docs&amp;style=plastic&amp;labelColor=090b12" alt="Docs" height="22" /></a>
-  <a href="https://github.com/HELIX-Origin-Dev/helix-standards"><img src="https://img.shields.io/badge/Plugin-Antigravity-818cf8?style=plastic&amp;labelColor=090b12" alt="Antigravity Plugin" height="22" /></a>
+  <a href="https://github.com/HELIX-Origin-Dev/helix-standards"><img src="https://img.shields.io/badge/Agents-All_Major_Agents-818cf8?style=plastic&amp;labelColor=090b12" alt="All major agents" height="22" /></a>
   <a href="https://github.com/HELIX-Origin-Dev/helix-standards/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=plastic&amp;labelColor=090b12" alt="License: MIT" height="22" /></a>
 </p>
 
@@ -28,3 +28,5 @@ flowchart LR
 - **[Engineering & Security Standards](rules/global-standards.md)** — Full reference for always-on execution, UI threading, per-OS security, Git/GitHub CLI discipline, and branding standards.
 - **[Skills Overview](skills/index.md)** — Reference for all 6 bundled on-demand Antigravity skills.
 - **[Validation & GitHub Actions](contributing/validation-and-ci.md)** — Local schema/path-hygiene checks and automated CI/Pages/cleanup workflows.
+- **[Automation Templates](https://github.com/HELIX-Origin-Dev/helix-standards/tree/main/templates/automation)** — PR/issue/label automation suite (labeler, label sync, stale, triage, Dependabot auto-merge, CodeQL) in `templates/automation/`.
+- **[Agent Integrations](https://github.com/HELIX-Origin-Dev/helix-standards/tree/main/templates/agents)** — Distribution templates for all major agents in `templates/agents/`, browsable via the cross-platform TUI in `tools/`.
