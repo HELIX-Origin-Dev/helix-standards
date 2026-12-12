@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Modular test suites standard (mandatory for PowerShell repos):** thin `Run-Tests.ps1` runner (`-Filter` targeted runs, `-ListSuites`) over per-area `*.Tests.ps1` suites sharing `_harness.ps1`; monolithic test scripts are prohibited. Starter harness/runner in `templates/tests/`. Applied org-wide (Utility Manager 106, CFA 57, MKLink 59 assertions green on PS 5.1 + 7).
 - **Repo automation suite standard (mandatory):** path-based PR labeling, label taxonomy sync, stale hygiene, triage auto-assign, Dependabot with patch/minor auto-merge, issue forms/PR template/CODEOWNERS, and CodeQL for JS/TS repos — canonical templates in `templates/automation/`. Privileged workflows use `${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}`; plain `pull_request` trigger only (GitHub blocks `pull_request_target` by default in public repos since Dec 2026).
 - **Actions/Node currency:** all org workflows bumped to latest `actions/*` majors (checkout v7, setup-node v7, cache v6, Pages actions v5/v6, artifact v7/v8) with `setup-node` pinned to Node 26 LTS, eliminating Node 20 deprecation notices.
 - **Local agent artifacts are never tracked (mandatory gitignore):** `/.opencode/`, `AGENTS.md`, `HANDOFF.md`, `CLAUDE.md`, `/.cursor/`, `/.continue/` in every repo's `.gitignore`; untrack on sight (`git rm --cached`).
