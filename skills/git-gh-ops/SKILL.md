@@ -85,3 +85,29 @@ Do **not** guess `gh --json` field names. Run `gh <cmd> --json invalid` or consu
    gh release view vX.Y.Z -R "<owner>/<repo>" --json name,tagName,isDraft,publishedAt,url
    ```
    Confirm `isDraft` is `false` and the public `url` resolves cleanly.
+
+## 6. PR & Branch Lifecycle (no stale/reused update branches)
+
+Update branches are single-use: one branch → one PR → deleted on merge. A merged branch is dead; never push new commits or later releases onto it (recycling a stale `wip/*` branch left behind by a merged PR is exactly the failure this prevents).
+
+1. **Create fresh per change:** branch from an up-to-date `main` (`git fetch` first) with a descriptive name for that change only. Never reuse a branch name whose PR already merged.
+2. **Merge with branch deletion (approval required — mutating):**
+   ```powershell
+   gh pr merge <n> -R "<owner>/<repo>" --delete-branch
+   ```
+   Web-UI alternative: keep the repo setting **Settings → General → Automatically delete head branches** enabled so merges clean up remotely.
+3. **Clean up locally after merge:** switch to `main` and sync, delete the local branch, prune stale remote-tracking refs:
+   ```powershell
+   git -C "<repo>" checkout main
+   git -C "<repo>" pull --ff-only
+   git -C "<repo>" branch -d <branch>
+   git -C "<repo>" fetch --prune
+   git -C "<repo>" branch -a
+   ```
+4. **Squash/rebase-merge caveat:** after a squash or rebase merge, Git no longer sees the branch as merged, so `-d` refuses. Use `-D` only after verifying the PR actually merged:
+   ```powershell
+   gh pr view <n> -R "<owner>/<repo>" --json state,mergedAt,headRefName
+   ```
+   Proceed with `git branch -D <branch>` only when `state` is `MERGED`.
+5. **Verify before next work:** `git branch -a` must show no stale head branch locally or under `remotes/origin/`. If a merged branch still exists remotely, delete it (`git push origin --delete <branch>`, approval required) instead of reusing it.
+6. **Mistake recovery:** if new commits were already pushed to a stale merged branch, stop and surface it to the user. Move only the intended commits to a fresh branch from updated `main` (e.g. `git cherry-pick`), delete the stale branch, and open the PR from the fresh branch — do not open a follow-up PR from the recycled branch unless the user explicitly directs it.

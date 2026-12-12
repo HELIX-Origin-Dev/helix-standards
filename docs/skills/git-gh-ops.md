@@ -14,7 +14,11 @@ The `git-gh-ops` skill provides a strict cross-shell operational runbook for `gi
 4. **Verified `gh` Flags & JSON Fields**
    - Never guess `--json` field names; `gh release view` supports `name,tagName,isDraft,isPrerelease,publishedAt,assets,url` (use `gh release list` to inspect the Latest badge).
    - Always supply multiline release notes, PR descriptions, or issue bodies using `--notes-file` or `--body-file`.
-5. **Direct Unsandboxed Remote & Auth Execution**
+5. **PR & Branch Lifecycle (no stale branches)**
+   - Update branches are single-use: fresh branch from up-to-date `main` → one PR → deleted on merge. Never reuse a merged `wip/*` branch for new work or later releases.
+   - Merge with `gh pr merge <n> --delete-branch` (or the repo's "Automatically delete head branches" setting), then sync local `main`, delete the local branch, and `git fetch --prune`; verify with `git branch -a`.
+   - After squash/rebase merges, `-d` may refuse; verify `MERGED` state via `gh pr view` before using `-D`.
+6. **Direct Unsandboxed Remote & Auth Execution**
    - Run purely local `git` commands (`status`, `diff`, `log`, `add`, `commit`, `tag`) inside the sandbox.
    - Run `gh` CLI commands (which read external `GH_CONFIG_DIR` auth config) and remote `git` network commands (`push`, `pull`, `fetch`, `clone`) directly outside the sandbox (`BypassSandbox: true`) on the first attempt without probing the sandbox first, and batch approved multi-repo pushes sequentially in one command.
 

@@ -33,6 +33,7 @@ Every HELIX Origin application, script, CLI, and TUI must enforce native OS secu
 - **Verify `.gitignore` before staging:** Run `git status --short` to ensure new tracked folders (e.g., `scripts/release/`) are visible and no `.env*`, `.pfx`, `logs/`, `/release/`, `HANDOFF.md`, or `research/` artifacts are included.
 - **Separate local & remote calls:** Keep local mutations (`add`, `commit`, `tag`) separate from remote calls (`git push`, `gh`).
 - **Verify `gh` flags:** Never guess `--json` field names; pass multiline notes/bodies via `--notes-file` / `--body-file`.
+- **Branch lifecycle — never reuse a merged update branch:** Each change gets a fresh, short-lived branch from up-to-date `main` for exactly one PR, then deleted (`gh pr merge <n> --delete-branch`, plus local `main` sync, local branch delete, and `git fetch --prune`). Never push new work onto a stale `wip/*` branch whose PR already merged; after squash/rebase merges use `-D` only after verifying PR state `MERGED` via `gh pr view`. If commits land on a stale branch by mistake, surface it, cherry-pick them onto a fresh branch, and delete the stale branch.
 
 ## Canonical HELIX Origin Branding Tokens
 
