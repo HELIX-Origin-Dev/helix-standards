@@ -28,3 +28,6 @@ AGENTS.md
 CLAUDE.md
 /.cursor/
 /.continue/
+# Distribution templates are the product here — keep them tracked.
+!templates/agents/**/AGENTS.md
+!templates/agents/**/CLAUDE.md

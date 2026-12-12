@@ -83,6 +83,20 @@ Both installers avoid hardcoded machine paths and honor environment variables an
 | Skill | [research](skills/research/SKILL.md) | Opt-in online research with local research log template |
 | Skill | [verify](skills/verify/SKILL.md) | Proportionate local git/secret/check verification without looping |
 
+## Agent Integrations & TUI Browser
+
+Standards ship for all major agents — Antigravity (plugin installers above), OpenCode and other `AGENTS.md` readers, Claude Code, Muse, and Cursor. Distribution templates live in [`templates/agents/`](templates/agents/README.md); copy the matching file into your project's agent configuration location.
+
+Browse everything interactively with the cross-platform TUI (PowerShell 7+ on Windows, Linux, and macOS; Windows PowerShell 5.1 also works):
+
+```powershell
+pwsh -File tools/Start-HelixStandardsTui.ps1            # Windows: tools\Start-HelixStandardsTui.cmd
+pwsh -File tools/Start-HelixStandardsTui.ps1 -List      # headless catalog
+pwsh -File tools/Start-HelixStandardsTui.ps1 -List -Json -Category agents
+```
+
+Linux/macOS launcher: `tools/Start-HelixStandardsTui.sh` (requires `pwsh` on PATH).
+
 ## Local Validation
 
 ```bash

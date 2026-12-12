@@ -46,6 +46,15 @@ jobs:
           test -f "${TEST_DIR}/skills/git-gh-ops/SKILL.md"
           rm -rf "${TEST_DIR}"
 
+      - name: Smoke-test standards TUI (headless, cross-platform)
+        shell: pwsh
+        run: |
+          $json = & ./tools/Start-HelixStandardsTui.ps1 -List -Json | ConvertFrom-Json
+          if (@($json.Items).Count -lt 10) { throw 'TUI catalog too small' }
+          if (-not @($json.Items | Where-Object { $_.Category -eq 'agents' })) { throw 'Agent integrations missing from TUI catalog' }
+          if (-not @($json.Items | Where-Object { $_.Title -eq 'git-gh-ops' })) { throw 'git-gh-ops skill missing from TUI catalog' }
+          & ./tools/Start-HelixStandardsTui.ps1 -Version
+
       - name: Validate PowerShell installer (Windows)
         if: matrix.os == 'windows-latest'
         shell: pwsh
