@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - **Release announcements standard (hub Guestbook):** every project's latest stable release is automatically announced once by the hub announcer (`HELIX-Origin-Dev.github.io/scripts/announce-releases.mjs`) as a comment in the portal Guestbook & Comments discussion (`HELIX-Origin-Dev/.github` giscus thread); drafts/prereleases never announced, marker/URL dedupe, no per-project action required.
+- **Guestbook role badges (hybrid sync, actual roles):** comments display each author's highest actual role/group (org membership → org teams → repo permission → association, resolved PAT-side by `scripts/sync-guestbook-badges.mjs` since the API hides the Post-as-Admin alias; nothing hardcoded, no role = no badge); custom giscus themes on the hub hide the default association pill entirely so only the actual-role badge shows.
 - **PR & branch lifecycle rule (no stale/reused update branches):** fresh short-lived branch per change from up-to-date `main`, merged with `--delete-branch`, locally deleted and pruned after merge; merged `wip/*` branches must never be resurrected for later releases (documented in `rules/helix-standards.md` and the `git-gh-ops` skill, section 6).
 - Standalone Antigravity plugin repository layout (`plugin.json`, `assets/`, `rules/`, `skills/`, `LICENSE`, `.gitignore`).
 - Always-on global engineering, per-OS security, non-blocking UI/worker, complete `.github/branding/` kit, and Git/GitHub CLI rules (`rules/helix-standards.md`).
