@@ -44,7 +44,7 @@ Canonical files live in `templates/automation/` — copy and adapt per repo type
 Token pattern: privileged workflows pass `${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}` (labeler/stale `repo-token`, github-script `github-token`, auto-merge `GH_TOKEN`). Pin `setup-node` to the latest LTS Node (check nodejs.org `dist/index.json` for the newest `lts` entry) and keep `actions/*` at latest majors org-wide; verify deprecation annotations disappear after bumps.
 
 ## Root files, docs & gitignore (mandatory)
-Root set: `README.md`, `LICENSE` (MIT), `CHANGELOG.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.gitignore`; mdBook site set and branding kit per above. Exemptions: hub (no mdBook set; `status/` instead of `docs/`) and org-profile repo (`profile/README.md` as readme; no mdBook/changelog).
+Root set: `README.md`, `LICENSE` (MIT), `CHANGELOG.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.gitignore`; mdBook site set and branding kit per above. Exemptions: hub and org-profile repo are explicitly excluded from the mdBook/docs set — do not add `docs/` or `book.toml` to them (hub: no mdBook set, `status/` instead of `docs/`; profile: `profile/README.md` as readme, no mdBook/changelog).
 `.gitignore` MUST contain `/.opencode/`, `AGENTS.md`, `HANDOFF.md`, `CLAUDE.md`, `/.cursor/`, `/.continue/` (plus `.env*`/`*.log` hygiene) — local agent artifacts are never tracked; untrack on sight (`git rm --cached`) and verify with `git status --short` before committing.
 
 ## Org hub/profile sync (when repos change)
