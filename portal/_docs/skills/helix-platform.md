@@ -11,17 +11,17 @@ The `helix-platform` skill codifies deployment, domain routing, mdBook styling, 
 ## GitHub Pages & Subdomain Architecture
 
 - **Actions-Only Deployment:** Every Pages site deploys via `actions/configure-pages` + `upload-pages-artifact` + `deploy-pages` (`build_type: "workflow"`), with HTTPS enforcement (`https_enforced: true`).
-- **Wildcard Routing:** `*.helix-origin.club` automatically routes `<repo>.helix-origin.club` (and `www.helix-origin.club` for `HELIX-Origin-Dev.github.io`), requiring no per-repo DNS records beyond aligning `docs/CNAME`, `book.toml`, and the repository homepage URL.
-- **Static Health Endpoint:** Publishing `docs/health` into the built `book/health` root allows Cloudflare edge health checks (`health.helix-origin.club`) to verify every project documentation domain uniformly.
+- **Wildcard Routing:** `*.helix-origin.club` automatically routes `<repo>.helix-origin.club` (and `www.helix-origin.club` for `HELIX-Origin-Dev.github.io`), requiring no per-repo DNS records beyond aligning `portal/CNAME`, `portal.domain` in `portal/_config.yml`, and the repository homepage URL.
+- **Static Health Endpoint:** Generating `_site/health` in the Pages workflow allows Cloudflare edge health checks (`health.helix-origin.club`) to verify every project documentation domain uniformly.
 
-## Canonical mdBook Layout
+## Canonical Obsidian Portal Layout
 
 Every documentation site under `HELIX-Origin-Dev` includes:
 
-- `book.toml` configured with `src = "docs"`, `build-dir = "book"`, `create-missing = false`, `rust` light theme, `navy` dark theme, and `[preprocessor.mermaid]`.
-- `docs/SUMMARY.md`, `docs/index.md`, `docs/CNAME`, `docs/health`, and `docs/css/custom.css`.
-- `theme/favicon.png` and `theme/favicon.svg`.
-- `.github/workflows/pages.yml` caching `mdbook` and `mdbook-mermaid` binaries and setting `book/.nojekyll`.
+- A `portal/` Obsidian site (installed via `scripts/install-theme.mjs` from the hub repo): engine in `portal/scripts/`, `portal/_layouts/`, `portal/_includes/`, `portal/_sass/`, `portal/assets/`; **site content only** in `portal/_config.yml` (single configuration source: title/domain, `portal.hub_url`, `header.*` shared-top-bar overrides, feature toggles such as `mermaid`), `portal/_pages/index.md` (docs landing), and the `docs` collection in `portal/_docs/**` (front-matter items with title/description/slug/category/weight — e.g. User and Developer groups).
+- `portal/CNAME` with the project domain; the Pages workflow generates the `_site/health` endpoint and `_site/.nojekyll`.
+- `portal/assets/img/logo.svg` (brand) and `portal/assets/img/favicon.ico`.
+- `.github/workflows/pages.yml` building with Node 26 via the zero-build assembler (vendored `js-yaml`/`marked`, no `npm install`, no downloaded site-generator binaries), uploading `portal/_site`, and deploying via GitHub Actions Pages. The hub mirrors these docs back as themed pages (`mirror: true` in the hub `_config.yml`), with the project originals staying canonical on their own domains.
 
 ## Complete Branding Kit (`.github/branding/`)
 
@@ -30,7 +30,7 @@ Every repository ships a complete `.github/branding/` kit plus a root `.github/s
 - **Logos & Icons (`.github/branding/logo/`):** Scalable SVG, multi-resolution `.ico` and `favicon.ico`, and PNG exports under `logo/png/` at `16`, `24`, `32`, `48`, `64`, `128`, `192`, `256`, `512`, and `1024` px.
 - **Banners (`.github/branding/banners/`):** `1280x320` README header, `1500x500` X/Twitter, `1600x400`, `1920x480`, and `2560x640`.
 - **Social Cards & Avatars (`.github/branding/social/`):** `1280x640` GitHub social preview, `1200x630` OpenGraph card, `1200x675` X/Twitter card, and `400x400` / `512x512` avatars (incorporating real app screenshots for desktop/GUI projects when available).
-- **Wiring:** Embed the README banner in `README.md` and copy generated icons into `build/icons/`, `assets/logo.png`, and `theme/favicon.{png,svg}` as applicable.
+- **Wiring:** Embed the README banner in `README.md` and copy generated icons into `build/icons/`, `assets/logo.png`, and `portal/assets/img/logo.svg` as applicable.
 
 ## Repo Automation, Root Files & Agent Support
 

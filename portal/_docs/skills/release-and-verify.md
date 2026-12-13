@@ -9,11 +9,25 @@ weight: 6
 ## Release Preparation (`release` & `release-notes`)
 
 - **No Premature Version Bumps:** During normal feature or bug-fix work, keep unreleased notes under `## [Unreleased]` in `CHANGELOG.md`.
+
+> [!WARNING]
+> Do not create version tags, rename `[Unreleased]` to a version heading, or bump version files mid-development — version decisions happen **at release time only**, using the SemVer rules below. Premature bumps break the changelog contract other tooling (and release notes) rely on.
 - **Semantic Versioning (`major.minor.patch`):**
   - `MAJOR`: breaking changes after `1.0.0`
   - `MINOR`: backwards-compatible new features or architectural enhancements
   - `PATCH`: backwards-compatible bug fixes or visual/icon patches
 - **Structured Release Notes:** `skills/release-notes/references/release-notes.md` provides the standardized emoji-headed release template (`📊 Release at a glance`, `✨ Highlights`, `🔎 What changed`, `🧭 Upgrade and action required`, `✅ Verification`, `🔗 Links`, `🙏 Thanks`) enforcing strict secret and path hygiene.
+
+```mermaid
+flowchart LR
+    Work["Feature / bug-fix work"] --> Notes["Accumulate notes<br/>under [Unreleased]"]
+    Notes --> ReleaseTime{"Release time?"}
+    ReleaseTime -->|not yet| Work
+    ReleaseTime -->|yes| SemVer["Propose SemVer bump<br/>(MAJOR / MINOR / PATCH)"]
+    SemVer --> Template["Author notes from the<br/>emoji-headed template"]
+    Template --> Verify["Verify hygiene<br/>(verify skill, below)"]
+    Verify --> Publish["Publish release"]
+```
 
 ## Verification (`verify`)
 

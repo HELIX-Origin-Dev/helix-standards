@@ -10,8 +10,8 @@ hero:
   title: "HELIX Standards"
   lead: "Welcome to the documentation for HELIX Standards, the official HELIX Origin standards bundle for all major coding agents (Antigravity, OpenCode, Claude Code, Codex, Cursor, Copilot) providing always-on engineering guardrails, cross-OS"
   actions:
-    - label: "Overview"
-      url: //
+    - label: "Installation & Reinstall"
+      url: /getting-started/installation/
       style: primary
     - label: GitHub Repository
       url: https://github.com/HELIX-Origin-Dev/helix-standards
