@@ -93,35 +93,45 @@ if (!fs.existsSync(skillsDir)) {
   }
 }
 
-// 4. Validate mdBook documentation layout, links, CNAME, and /health endpoint
-const bookTomlPath = path.join(REPO_ROOT, 'book.toml');
-if (!fs.existsSync(bookTomlPath)) {
-  errors.push('Missing book.toml at repository root.');
+// 4. Validate Obsidian documentation layout (portal/), CNAME, and /health endpoint.
+//    (Converted from mdBook: book.toml + docs/SUMMARY.md are replaced
+//    by portal/_config.yml + the portal/_docs collection; the
+//    /health endpoint is generated into _site by the Pages workflow.)
+const portalConfigPath = path.join(REPO_ROOT, 'portal', '_config.yml');
+if (!fs.existsSync(portalConfigPath)) {
+  errors.push('Missing portal/_config.yml (Obsidian docs site config).');
 }
-const cnamePath = path.join(REPO_ROOT, 'docs', 'CNAME');
+const cnamePath = path.join(REPO_ROOT, 'portal', 'CNAME');
 if (!fs.existsSync(cnamePath) || !fs.readFileSync(cnamePath, 'utf8').trim()) {
-  errors.push('Missing or empty docs/CNAME.');
+  errors.push('Missing or empty portal/CNAME.');
 }
-const healthPath = path.join(REPO_ROOT, 'docs', 'health');
-if (!fs.existsSync(healthPath)) {
-  errors.push('Missing docs/health endpoint.');
+const pagesWorkflowPath = path.join(REPO_ROOT, '.github', 'workflows', 'pages.yml');
+const pagesWorkflowText = fs.existsSync(pagesWorkflowPath)
+  ? fs.readFileSync(pagesWorkflowPath, 'utf8')
+  : '';
+if (!pagesWorkflowText.includes('_site/health')) {
+  errors.push('Pages workflow must generate the _site/health endpoint.');
+}
+const docsCollectionPath = path.join(REPO_ROOT, 'portal', '_docs');
+if (!fs.existsSync(docsCollectionPath)) {
+  errors.push('Missing portal/_docs collection.');
 } else {
-  try {
-    const h = JSON.parse(fs.readFileSync(healthPath, 'utf8'));
-    if (h?.status !== 'ok') errors.push('docs/health JSON must contain "status": "ok".');
-  } catch (err) {
-    errors.push(`Invalid JSON in docs/health: ${err.message}`);
+  const mdFiles = [];
+  (function collect(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) collect(full);
+      else if (entry.isFile() && entry.name.toLowerCase().endsWith('.md')) mdFiles.push(full);
+    }
+  })(docsCollectionPath);
+  if (!mdFiles.length) {
+    errors.push('portal/_docs collection is empty (no Markdown chapters).');
   }
-}
-const summaryPath = path.join(REPO_ROOT, 'docs', 'SUMMARY.md');
-if (!fs.existsSync(summaryPath)) {
-  errors.push('Missing docs/SUMMARY.md.');
-} else {
-  const summaryText = fs.readFileSync(summaryPath, 'utf8');
-  for (const m of summaryText.matchAll(/\[[^\]]+\]\(([^)]+\.md)\)/g)) {
-    const targetMd = path.join(REPO_ROOT, 'docs', m[1]);
-    if (!fs.existsSync(targetMd)) {
-      errors.push(`docs/SUMMARY.md links to missing chapter: docs/${m[1]}`);
+  for (const full of mdFiles) {
+    const rel = path.relative(REPO_ROOT, full).replace(/\\/g, '/');
+    const text = fs.readFileSync(full, 'utf8').replace(/\r\n/g, '\n');
+    if (!/^---\n/.test(text) || !/\nslug:/.test(text) || !/\ncategory:/.test(text) || !/\nweight:/.test(text)) {
+      errors.push(`${rel} is missing collection front matter (title/slug/category/weight).`);
     }
   }
 }
@@ -136,13 +146,16 @@ const TEXT_EXTS = new Set(['.md', '.json', '.ps1', '.bat', '.sh', '.yml', '.yaml
 
 function walkTextFiles(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === '.git' || entry.name === 'node_modules') continue;
+    if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === '_site') continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       walkTextFiles(full);
     } else if (entry.isFile() && TEXT_EXTS.has(path.extname(entry.name).toLowerCase())) {
       const rel = path.relative(REPO_ROOT, full).replace(/\\/g, '/');
       if (rel === 'scripts/validate.mjs') continue;
+      // Vendored third-party bundles (Obsidian engine) are not authored
+      // content — path-hygiene patterns false-positive on minified code.
+      if (rel.startsWith('portal/assets/js/vendor/') || rel.startsWith('portal/scripts/vendor/')) continue;
       const lines = fs.readFileSync(full, 'utf8').split(/\r?\n/);
       lines.forEach((line, idx) => {
         for (const check of HARDCODED_PATH_PATTERNS) {
