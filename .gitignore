@@ -1,5 +1,7 @@
 # Documentation build outputs
-book/
+# Obsidian portal build output
+portal/_site/
+portal/data/*.json
 mermaid.min.js
 mermaid-init.js
 

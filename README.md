@@ -110,7 +110,7 @@ helix-standards/
 │   └── tests/                   # Modular PowerShell test harness/runner starters
 ├── tools/                       # Cross-platform standards TUI (Start-HelixStandardsTui.ps1/.cmd/.sh)
 ├── scripts/                     # validate.mjs + cross-OS installers (install.ps1/.bat/.sh)
-└── docs/                        # mdBook documentation site
+└── portal/                       # Obsidian-theme documentation site (source in portal/_docs/)
 ```
 
 ## Local Validation
