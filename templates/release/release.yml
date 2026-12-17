@@ -20,8 +20,12 @@
 #   platform's build OUT of this workflow into a standalone workflow
 #   (templates/release/macos-build.yml) on a daily schedule: it checks
 #   the latest release, skips when the asset exists, otherwise builds
-#   and attaches it. It carries a built-in notes render to update the
-#   notes; capacity skips stay noted, genuine failures open
+#   and attaches it. Main release notes carry NO asset-specific
+#   information, but pre-append one slot heading per packaging runner
+#   at the bottom (e.g. '## 🍎 macOS builds' + a pending line): each
+#   runner fills ONLY its own slot in place, so runners never conflict
+#   or overwrite each other. Capacity skips stay noted,
+#   genuine failures open
 #   `[release] …` issues. Keep the decoupling until the pool recovers;
 #   never let an impaired pool block publish or drop the platform.
 #
@@ -198,6 +202,9 @@ jobs:
           $notes.Add('## 🙏 Thanks')
           $notes.Add('')
           $notes.Add('Thanks to everyone who contributed.')
+          # REPLACE: pre-append bottom slots for decoupled packaging
+          # runners — one heading per runner (e.g. '## 🍎 macOS builds'
+          # plus a one-line pending note). Runners fill only their slot.
           Set-Content -LiteralPath $notesPath -Value ($notes -join [Environment]::NewLine) -Encoding UTF8
 
       # REPLACE: download/copy packaged artifacts into place here
