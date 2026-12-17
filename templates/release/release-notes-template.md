@@ -67,3 +67,22 @@ Rules:
 4. **Changelog is the source:** the What-changed section is rendered from the
    tagged `CHANGELOG.md` version section (emoji sub-headings added by the
    builder); no separately maintained notes files.
+5. **Arch separation is mandatory:** a reader must always be able to tell
+   which arch a package belongs to, even when an arch ships several
+   formats. Filled slot contents are exactly one of:
+   - one package: `**x64**: \`pkg\``
+   - several packages for one arch: an arch sub-header with one format
+     line per package under it, e.g.
+
+     ```
+     **x64**
+     - `.deb`: `pkg_amd64.deb`
+     - `.AppImage`: `pkg_x86_64.AppImage`
+     - `.tar.gz`: `pkg-linux-x64.tar.gz`
+     ```
+
+   - missing/failed arch: `**x64**: Build from source: \`cmd\``
+
+   Never emit bare per-format lines without their arch grouping, and
+   slot fills must recognize lines a previous run already wrote (any of
+   the shapes above, plus legacy wordings) and simply replace them.
