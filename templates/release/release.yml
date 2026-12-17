@@ -21,9 +21,10 @@
 #   (templates/release/macos-build.yml) on a daily schedule: it checks
 #   the latest release, skips when the asset exists, otherwise builds
 #   and attaches it. Main release notes carry NO asset-specific
-#   information, but pre-append one slot heading per packaging runner
-#   at the bottom (e.g. '## 🍎 macOS builds' + a pending line): each
-#   runner fills ONLY its own slot in place, so runners never conflict
+#   information, but pre-append one comment-marked slot per packaging
+#   runner at the bottom ('<!-- slot:<name> -->' …pending…
+#   '<!-- /slot:<name> -->'): each runner replaces ONLY its marked
+#   block with its filled section, so runners never conflict
 #   or overwrite each other. Capacity skips stay noted,
 #   genuine failures open
 #   `[release] …` issues. Keep the decoupling until the pool recovers;
@@ -203,8 +204,8 @@ jobs:
           $notes.Add('')
           $notes.Add('Thanks to everyone who contributed.')
           # REPLACE: pre-append bottom slots for decoupled packaging
-          # runners — one heading per runner (e.g. '## 🍎 macOS builds'
-          # plus a one-line pending note). Runners fill only their slot.
+          # runners — '<!-- slot:<name> -->' + heading + pending line +
+          # '<!-- /slot:<name> -->'. Runners replace only their block.
           Set-Content -LiteralPath $notesPath -Value ($notes -join [Environment]::NewLine) -Encoding UTF8
 
       # REPLACE: download/copy packaged artifacts into place here
