@@ -15,16 +15,15 @@
 #   when prior CI artifacts substitute, but a leg that ran and failed is
 #   a genuine failure and blocks publish.
 #
-# - ELECTRON/MULTI-OS STANDARD: the release workflow is NOTES-ONLY —
-#   it creates the release and presets slots; standalone per-platform
-#   packaging workflow (packaging-build.yml template alongside this
-#   one) builds and attaches every asset. Delete probe/package/asset
-#   publishing from Electron-style adaptations of this template.
-# - DECOUPLED-RUNNER REMEDIATION: when any runner pool is impaired
-#   (failed-start / capacity trouble — currently hosted macOS), move that
-#   platform's build OUT of this workflow into a standalone workflow
-#   (templates/release/packaging-build.yml) on a daily schedule: it checks
-#   the latest release, skips when the asset exists, otherwise builds
+# - ELECTRON/MULTI-OS STANDARD: the release workflow PUBLISHES FIRST
+#   (notes-only create + preset slots), then its own per-platform
+#   packaging jobs (build-windows/linux/macos, serialized attaches,
+#   smart-queue gates) attach each platform's assets as that platform
+#   finishes. Delete probe/package/asset publishing from the publish
+#   step of Electron-style adaptations of this template.
+# - RELEASE SCAN BACKUP: templates/release/release-scan.yml alongside
+#   this template is the schedule-only daily backup: it checks the
+#   latest release, skips when the asset exists, otherwise builds
 #   and attaches it. Main release notes carry NO asset-specific
 #   information, but pre-append one comment-marked slot per packaging
 #   runner at the bottom ('<!-- slot:<name> -->' …pending…
@@ -66,7 +65,7 @@ permissions:
 jobs:
   # ── REPLACE: verify/package jobs for this repo (PS repos run their
   #    test suite here). Electron repos DELETE probe+package entirely:
-  #    their release is notes-only and packaging-build.yml owns assets.
+  #    their release publishes first and its packaging jobs own assets.
   #    Keep a probe (below) when packaging is matrixed across OS runners.
   probe:
     name: Probe packaging runs
@@ -223,8 +222,8 @@ jobs:
           Set-Content -LiteralPath $notesPath -Value ($notes -join [Environment]::NewLine) -Encoding UTF8
 
       # REPLACE: download/copy packaged artifacts into place here
-      # (repos that still package in-workflow; Electron notes-only
-      # releases attach nothing here — packaging-build.yml owns assets).
+      # (repos that still package in-workflow; Electron releases attach
+      # nothing at publish time — their packaging jobs own assets).
 
       - name: Note missing platform builds (runner capacity skips)
         env:
