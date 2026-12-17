@@ -264,6 +264,16 @@ jobs:
           }
           Write-Host 'Publish gate passed.'
 
+      # Pass the final rendered notes template to any decoupled-platform
+      # workflow dispatched below (starts from this exact body, rewrites
+      # only its platform sections once late assets attach).
+      - name: Upload rendered release notes for decoupled builds
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: .release-notes.md
+          overwrite: true
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.PAT_TOKEN || github.token }}
@@ -311,7 +321,7 @@ jobs:
           }
           # Non-fatal: the release is already live; a dispatch failure
           # only warns (re-dispatch manually for the tag).
-          gh workflow run macos-build.yml -f tag=$tag
+          gh workflow run macos-build.yml -f tag=$tag -f release_run_id=${{ github.run_id }}
           if ($LASTEXITCODE -ne 0) {
             Write-Warning "could not dispatch macos-build.yml for $tag — re-dispatch manually: gh workflow run macos-build.yml -f tag=$tag"
           }
