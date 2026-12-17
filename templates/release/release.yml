@@ -17,7 +17,8 @@
 #
 # - ELECTRON/MULTI-OS STANDARD: the release workflow PUBLISHES FIRST
 #   (notes-only create + preset slots), then its own per-platform
-#   packaging jobs (build-windows/linux/macos, serialized attaches,
+#   packaging jobs (build-windows/linux/macos, parallel per-platform
+#   attaches as each platform finishes — no cross-platform waiting,
 #   smart-queue gates) attach each platform's assets as that platform
 #   finishes. Delete probe/package/asset publishing from the publish
 #   step of Electron-style adaptations of this template.

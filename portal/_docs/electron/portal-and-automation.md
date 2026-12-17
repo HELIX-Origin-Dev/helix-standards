@@ -50,7 +50,7 @@ weight: 6
   (packagers refuse cross-packaging) — a check job emits legs only for
   missing assets, each leg waits at its pool smart-queue gate if
   needed — and attach that platform's assets AS SOON AS it finishes
-  (serialized windows → linux → macos attaches, `SHA256SUMS.txt`
+  (parallel per-platform attaches — no platform waits on another platform's builds or attaches — `SHA256SUMS.txt`
   recomputed over all release assets, only its own slots filled); one
   report job opens ONE `[release]` issue per run for genuine leg
   failures. `release-scan.yml` (canonical copy:
@@ -89,7 +89,7 @@ weight: 6
   packaging must not couple platforms to each other or to the release:
   the combined release workflow's per-platform jobs carry identical
   gates/logic adapted per leg (fail-fast off, per-pool smart-queue
-  gates, serialized attach, one genuine-failure report per run), so an
+  gates, attach-as-built per platform with a final report-job SHA/notes sweep, one genuine-failure report per run), so an
   impaired pool delays only its own slot; the schedule-only daily
   `release-scan.yml` backup recovers whatever a cancelled run missed.
   Decoupling is the standing fix for any impaired pool until it fully
