@@ -9,10 +9,11 @@
 #   a raw changelog dump or auto-generated notes.
 # - Publishing is direct and non-draft (Latest) unless the repo's
 #   established flow says otherwise; asset filenames carry no version.
-# - Electron/multi-OS projects MUST keep the runner-failed-start checks
-#   (probe + genuine-failure gate below): a leg whose runner never came
-#   online (zero steps / capacity skip) may be noted as missing, but a
-#   leg that ran and failed is a genuine failure and blocks publish.
+# - EVERY runner used by a release workflow MUST have a failed-start
+#   check (probe + genuine-failure gate below): a leg whose runner never
+#   came online (zero steps / capacity skip) may be noted as missing only
+#   when prior CI artifacts substitute, but a leg that ran and failed is
+#   a genuine failure and blocks publish.
 #
 # REPLACE blocks are marked. No-asset repos: delete the package/probe
 # jobs and the asset arguments on `gh release create`.
@@ -194,17 +195,25 @@ jobs:
       # SHA256SUMS.txt; append a missing-platform note when a capacity
       # skip left a platform unpublished — never silently drop it.)
 
-      - name: Fail publish on genuine packaging failures (runner-skip only exempt)
+      - name: Fail publish on genuine job failures (runner-skip only exempt)
         if: always()
+        env:
+          # REPLACE: one entry per needed job/runner used by this release
+          # workflow (every runner gets a failed-start check).
+          RESULT_PROBE: ${{ needs.probe.result }}
+          RESULT_PACKAGE: ${{ needs.package.result }}
         shell: pwsh
         run: |
-          # Runner-failed-start check: zero-step capacity skips are noted
-          # above and exempt; any packaging job that ran and failed (or a
-          # missing probe result) blocks publishing.
+          # Runner-failed-start probe: a job that never started (runner
+          # capacity skip) is exempt ONLY when the probe found prior CI
+          # packaging artifacts to publish instead (noted in the release
+          # notes); a job that ran and failed/cancelled blocks publish.
+          $results = @($env:RESULT_PROBE, $env:RESULT_PACKAGE)
           $probeFound = '${{ needs.probe.outputs.found }}' -eq 'true'
-          $packageResult = '${{ needs.package.result }}'
-          if (-not $probeFound -and $packageResult -ne 'success') {
-            throw "Packaging did not succeed (result=$packageResult) and no prior CI packaging run was found — refusing to publish a partial release."
+          foreach ($r in $results) {
+            if ($r -eq 'success') { continue }
+            if ($probeFound) { continue }
+            throw "A needed release job did not succeed (result=$r) and no prior CI artifacts were found — refusing to publish a partial release."
           }
           Write-Host 'Publish gate passed.'
 
