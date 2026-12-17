@@ -1,4 +1,4 @@
-# ── 2. Canonical Glyph Standard ───────────────────────────────────────
+﻿# ── 2. Canonical Glyph Standard ───────────────────────────────────────
 Write-Host '[2] Canonical Glyph Standard' -ForegroundColor Yellow
 
 $g = Get-TuiGlyphs

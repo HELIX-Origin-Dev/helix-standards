@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Modular test runner for the HELIX Standards TUI (PowerShell 5.1 & 7+).
 

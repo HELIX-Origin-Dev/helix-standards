@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     HELIX Standards TUI — browse rules, skills, agent integrations, templates, and docs.
 

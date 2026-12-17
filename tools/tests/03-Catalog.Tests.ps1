@@ -1,4 +1,4 @@
-# ── 3. Catalog Headless Modes ─────────────────────────────────────────
+﻿# ── 3. Catalog Headless Modes ─────────────────────────────────────────
 Write-Host '[3] Catalog Headless Modes' -ForegroundColor Yellow
 
 $entryPath = Join-Path $repoRoot 'tools\Start-HelixStandardsTui.ps1'

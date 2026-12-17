@@ -1,4 +1,4 @@
-# ── 1. AST Parse & PS 5.1 Compatibility ──────────────────────────────
+﻿# ── 1. AST Parse & PS 5.1 Compatibility ──────────────────────────────
 Write-Host '[1] AST Parse & PS 5.1 Compatibility' -ForegroundColor Yellow
 $toolsRoot = Split-Path -Parent $PSScriptRoot
 $psFiles = @(Get-ChildItem -LiteralPath $toolsRoot -Recurse -Include '*.ps1', '*.psm1' -File | Where-Object { $_.FullName -notmatch '\\backup\\' })
