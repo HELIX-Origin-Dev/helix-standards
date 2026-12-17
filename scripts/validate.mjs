@@ -173,7 +173,7 @@ walkTextFiles(REPO_ROOT);
 // 6. Stale release/packaging model phrases must never survive in authored
 // standards surfaces (rules/skills/templates describe shipped reality).
 {
-  const STALE_PHRASES = ['electron-package', 'macos-build.yml', 'windows-build.yml', 'linux-build.yml', 'dispatch model'];
+  const STALE_PHRASES = ['electron-package', 'macos-build.yml', 'windows-build.yml', 'linux-build.yml', 'dispatch model', 'ELECTRON-STANDARDS.md'];
   const scan = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
