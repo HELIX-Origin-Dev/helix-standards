@@ -28,7 +28,9 @@
 #   or overwrite each other. Marker slots are the standard for ANY
 #   post-publish notes update: preset marked blocks in the main notes,
 #   fill-only replacement by the owning workflow, abort untouched on
-#   malformed slots — no fallbacks. Capacity skips stay noted,
+#   malformed slots — no fallbacks. Create dedicated standalone
+#   workflows as needed to fill slots well (one slot per owner).
+#   Capacity skips stay noted,
 #   genuine failures open
 #   `[release] …` issues. Keep the decoupling until the pool recovers;
 #   never let an impaired pool block publish or drop the platform.
