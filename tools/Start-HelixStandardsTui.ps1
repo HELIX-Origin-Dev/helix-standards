@@ -4,8 +4,9 @@
 
 .DESCRIPTION
     Cross-platform (Windows, Linux, macOS) PowerShell TUI in the shared HELIX
-    two-pane design: cyan title bar, sky list panel beside a DETAILS & STATUS
-    panel, blue cursor band, segmented hint footer. Runs on PowerShell 7+
+    three-pane design: framed title bar, actions list beside a DETAILS &
+    STATUS pane (file preview), CONSOLE tail below, framed hint bar.
+    Runs on PowerShell 7+
     (all platforms) and Windows PowerShell 5.1. No Windows-only APIs are used;
     opening files delegates to the OS default handler (open / xdg-open).
 
@@ -48,6 +49,9 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 
+# ── Shared three-pane frame primitives (tools\frame.ps1) ──
+. (Join-Path $PSScriptRoot 'frame.ps1')
+
 function Get-StandardsVersion {
     $manifestPath = Join-Path $repoRoot 'plugin.json'
     if (Test-Path -LiteralPath $manifestPath) {
@@ -61,23 +65,6 @@ function Get-StandardsVersion {
 
 $appVersion = Get-StandardsVersion
 
-function Get-TuiGlyphs {
-    $cp = 0
-    try { $cp = [Console]::OutputEncoding.CodePage } catch { }
-    if ($cp -eq 65001) {
-        return @{
-            TL = [char]0x256D; TR = [char]0x256E; BL = [char]0x2570; BR = [char]0x256F
-            H  = [char]0x2500; V  = [char]0x2502
-        }
-    }
-    if ($cp -in @(437, 850, 852, 855, 866, 1252)) {
-        return @{
-            TL = [char]0x2554; TR = [char]0x2557; BL = [char]0x255A; BR = [char]0x255D
-            H  = [char]0x2550; V  = [char]0x2551
-        }
-    }
-    return @{ TL = '+'; TR = '+'; BL = '+'; BR = '+'; H = '-'; V = '|' }
-}
 
 function Get-FrontmatterField {
     param([string]$Content, [string]$Field)
@@ -200,6 +187,7 @@ if ($List) {
     exit 0
 }
 
+
 # ── Interactive TUI (cross-platform console only) ───────────────────────────
 
 function Test-IsWindowsHost {
@@ -225,22 +213,6 @@ function Open-StandardsItem {
     }
 }
 
-function Get-TuiSize {
-    $w = 100; $h = 30
-    try {
-        if ([Console]::WindowWidth -gt 0) { $w = [Console]::WindowWidth }
-        if ([Console]::WindowHeight -gt 0) { $h = [Console]::WindowHeight }
-    } catch { }
-    return [pscustomobject]@{ Width = $w; Height = $h }
-}
-
-function Truncate-Line {
-    param([string]$Text, [int]$Max)
-    if ($Max -lt 1) { return '' }
-    if ($Text.Length -le $Max) { return $Text }
-    if ($Max -le 3) { return $Text.Substring(0, $Max) }
-    return $Text.Substring(0, $Max - 3) + '...'
-}
 
 function Read-TuiLine {
     param([string]$Label)
@@ -264,44 +236,6 @@ function Read-TuiLine {
     }
 }
 
-function Write-FrameBox {
-    param(
-        [string]$Title,
-        [string[]]$Lines,
-        [int]$Width,
-        [int]$Height,
-        [int]$Left,
-        [hashtable]$Glyphs,
-        [ConsoleColor]$BorderColor
-    )
-    $innerW = [Math]::Max(1, $Width - 2)
-    $top = "$($Glyphs.TL)" + ($Glyphs.H * $innerW) + "$($Glyphs.TR)"
-    $bottom = "$($Glyphs.BL)" + ($Glyphs.H * $innerW) + "$($Glyphs.BR)"
-    $cursorLine = [Math]::Min($Lines.Count, [Math]::Max(0, $Height - 2))
-    [Console]::SetCursorPosition($Left, 2)
-    Write-Host $top -ForegroundColor $BorderColor
-    for ($r = 0; $r -lt $cursorLine; $r++) {
-        [Console]::SetCursorPosition($Left, 3 + $r)
-        $content = Truncate-Line -Text $Lines[$r] -Max $innerW
-        $pad = ' ' * ($innerW - $content.Length)
-        Write-Host "$($Glyphs.V)" -ForegroundColor $BorderColor -NoNewline
-        Write-Host $content -NoNewline
-        Write-Host $pad -NoNewline
-        Write-Host "$($Glyphs.V)" -ForegroundColor $BorderColor
-    }
-    for ($r = $cursorLine; $r -lt $Height - 2; $r++) {
-        [Console]::SetCursorPosition($Left, 3 + $r)
-        Write-Host "$($Glyphs.V)" -ForegroundColor $BorderColor -NoNewline
-        Write-Host (' ' * $innerW) -NoNewline
-        Write-Host "$($Glyphs.V)" -ForegroundColor $BorderColor
-    }
-    [Console]::SetCursorPosition($Left, 2 + $Height - 1)
-    Write-Host $bottom -ForegroundColor $BorderColor
-    if ($Title) {
-        [Console]::SetCursorPosition($Left + 2, 2)
-        Write-Host " $Title " -ForegroundColor $BorderColor -NoNewline
-    }
-}
 
 function Get-PreviewLines {
     param([string]$RelPath, [int]$Count)
@@ -310,6 +244,7 @@ function Get-PreviewLines {
     $read = Get-Content -LiteralPath $fullPath -TotalCount $Count
     return @($read)
 }
+
 
 $catalogAll = Get-StandardsCatalog
 $glyphs = Get-TuiGlyphs
@@ -320,36 +255,53 @@ if ([Console]::IsInputRedirected) {
     exit 2
 }
 
+# App Manager three-pane pattern: draw frames once per view+size and
+# diff-update contents on navigation; hide the cursor while active.
+# No auto-maximize here (unlike App Manager): this tool runs in terminals
+# the user has already sized, and forcing maximize locks their display
+# config for no benefit — size-change handling below covers resizes.
+try { [Console]::CursorVisible = $false } catch { }
+
 $view = 'dashboard'
 $activeCategory = $null
 $searchOverride = $null
 $dashboardCursor = 0
 $listCursor = 0
 $listFilter = ''
+$frameDrawn = $false
+$drawnView = ''
+$drawnW = 0
+$drawnH = 0
+$prevLeft = @()
+$prevRight = @()
+$prevConsole = @()
+$prevBottom = ''
+$lastOutputLines = @()
 
+try {
 while ($true) {
     $size = Get-TuiSize
+    if ($frameDrawn -and ($size.Width -ne $drawnW -or $size.Height -ne $drawnH)) {
+        $size = Wait-TuiSizeStable
+        $frameDrawn = $false
+    }
     if ($size.Width -lt 60 -or $size.Height -lt 18) {
         Clear-Host
         Write-Host 'Terminal too small (minimum 60x18). Resize and press any key.'
         $null = [Console]::ReadKey($true)
+        $frameDrawn = $false
         continue
     }
 
-    $listWidth = [Math]::Max(28, [int]($size.Width * 0.38))
-    $detailWidth = $size.Width - $listWidth - 2
-    $paneHeight = $size.Height - 6
-
-    # Title bar
-    Clear-Host
+    $marginX = 1
+    $contentX = $marginX
+    $contentW = [Math]::Max(10, $size.Width - (2 * $marginX))
+    $listWidth = [Math]::Max(28, [int]($contentW * 0.38))
+    $detailWidth = $contentW - $listWidth - 1
+    $layout = Get-PaneLayout $size.Height
+    $paneHeight = $layout.UpperH
+    $pageSize = [Math]::Max(1, $paneHeight - 2)
     $envText = "PS $($PSVersionTable.PSVersion.Major).$($PSVersionTable.PSVersion.Minor) | READY"
-    $leftTitle = Truncate-Line -Text "$appTitle - $view" -Max ([Math]::Max(10, $size.Width - $envText.Length - 6))
-    [Console]::SetCursorPosition(0, 0)
-    $barInner = $size.Width - 2
-    $barText = $leftTitle + (' ' * [Math]::Max(0, $barInner - $leftTitle.Length - $envText.Length)) + $envText
-    Write-Host "$($glyphs.TL)" -ForegroundColor Cyan -NoNewline
-    Write-Host $barText -ForegroundColor Cyan -NoNewline
-    Write-Host "$($glyphs.TR)" -ForegroundColor Cyan
 
     if ($view -eq 'dashboard') {
         $menuItems = @()
@@ -360,7 +312,6 @@ while ($true) {
         if ($dashboardCursor -ge $menuItems.Count) { $dashboardCursor = $menuItems.Count - 1 }
         if ($dashboardCursor -lt 0) { $dashboardCursor = 0 }
         $visible = @()
-        $pageSize = [Math]::Max(1, $paneHeight - 2)
         $startIdx = [Math]::Min($dashboardCursor, [Math]::Max(0, $menuItems.Count - $pageSize))
         for ($i = $startIdx; $i -lt [Math]::Min($menuItems.Count, $startIdx + $pageSize); $i++) {
             $mark = if ($i -eq $dashboardCursor) { '> ' } else { '  ' }
@@ -368,7 +319,7 @@ while ($true) {
         }
         $selected = $menuItems[$dashboardCursor]
         $detail = @(
-            "HELIX Origin standards catalog",
+            'HELIX Origin standards catalog',
             '',
             "Items: $($catalogAll.Items.Count) across $($catalogAll.Categories.Count) categories",
             "Version: $appVersion (plugin.json)",
@@ -383,12 +334,65 @@ while ($true) {
             'Agent Integrations lists the distribution',
             'templates for major coding agents.'
         )
-        Write-FrameBox -Title 'ACTIONS' -Lines $visible -Width $listWidth -Height $paneHeight -Left 0 -Glyphs $glyphs -BorderColor ([ConsoleColor]::Cyan)
-        Write-FrameBox -Title 'DETAILS & STATUS' -Lines $detail -Width $detailWidth -Height $paneHeight -Left ($listWidth + 1) -Glyphs $glyphs -BorderColor ([ConsoleColor]::Gray)
-        [Console]::SetCursorPosition(0, $size.Height - 2)
-        Write-Host "[Up/Dn] Navigate  [Enter] Open  [/] Search all  [Q] Quit" -ForegroundColor Gray
+        $viewKey = 'dashboard'
+        $leftTitleV = 'ACTIONS'
+        $bottomLeftV = '[Up/Dn] Navigate  [Enter] Open  [/] Search all  [Q] Quit'
+        $bottomRightV = 'Dashboard'
+    } else {
+        $sourceItems = if ($searchOverride) { @($searchOverride) } else { @($catalogAll.Items | Where-Object { $_.Category -eq $activeCategory.Id }) }
+        if ($listFilter) {
+            $sourceItems = @($sourceItems | Where-Object { "$($_.Title) $($_.RelPath)" -like "*$listFilter*" })
+        }
+        if ($listCursor -ge $sourceItems.Count) { $listCursor = [Math]::Max(0, $sourceItems.Count - 1) }
+        if ($listCursor -lt 0) { $listCursor = 0 }
+        $startIdx = [Math]::Min($listCursor, [Math]::Max(0, $sourceItems.Count - $pageSize))
+        $visible = @()
+        for ($i = $startIdx; $i -lt [Math]::Min($sourceItems.Count, $startIdx + $pageSize); $i++) {
+            $mark = if ($i -eq $listCursor) { '> ' } else { '  ' }
+            $visible += "$mark$($sourceItems[$i].Title)"
+        }
+        if ($sourceItems.Count -eq 0) { $visible += '  (no items)' }
+        $filterText = if ($listFilter) { "Filter: $listFilter" } else { "Items: $($sourceItems.Count)" }
+        $detail = @($filterText, '')
+        if ($sourceItems.Count -gt 0) {
+            $current = $sourceItems[$listCursor]
+            $detail += @($current.RelPath, '')
+            $detail += @(Get-PreviewLines -RelPath $current.RelPath -Count ([Math]::Max(5, $paneHeight - 6)))
+        } else {
+            $detail += @('No items match.')
+        }
+        $viewKey = "list|$($activeCategory.Id)|$listFilter"
+        $leftTitleV = $activeCategory.Label
+        $bottomLeftV = '[Up/Dn] Navigate  [Enter] Open file  [/] Filter  [Esc] Back'
+        $bottomRightV = $activeCategory.Label
+    }
 
-        $key = [Console]::ReadKey($true)
+    $detailWrp = @(Wrap-TextLines -Lines $detail -Width ([Math]::Max(10, $detailWidth - 4)))
+    $needsFull = (-not $frameDrawn) -or ($drawnView -ne $viewKey) -or ($size.Width -ne $drawnW) -or ($size.Height -ne $drawnH)
+    if ($needsFull) {
+        Clear-Host
+        Write-TitleBar -Text "$appTitle - $view" -RightText $envText -Width $contentW -Glyphs $glyphs -Left $contentX
+        Write-FrameBox -Title $leftTitleV -Lines $visible -Width $listWidth -Height $paneHeight -Left $contentX -Glyphs $glyphs -BorderColor ([ConsoleColor]::Cyan) -Colorize
+        Write-FrameBox -Title 'DETAILS & STATUS' -Lines $detailWrp -Width $detailWidth -Height $paneHeight -Left ($contentX + $listWidth + 1) -Glyphs $glyphs -BorderColor ([ConsoleColor]::Gray) -Inset 1 -Colorize
+        Write-ConsolePane -Lines $lastOutputLines -Width $contentW -Top $layout.ConsoleTop -Height $layout.ConsoleH -Title 'CONSOLE' -Glyphs $glyphs -Inset 1 -Left $contentX -Colorize
+        Write-BottomBar -LeftText $bottomLeftV -RightText $bottomRightV -Width $contentW -Height $size.Height -Glyphs $glyphs -Left $contentX
+        $prevLeft = @(Get-DisplayedRows -Lines $visible -InnerH ([Math]::Max(0, $paneHeight - 2)) -Mode 'Start')
+        $prevRight = @(Get-DisplayedRows -Lines $detailWrp -InnerH ([Math]::Max(0, $paneHeight - 2)) -Mode 'Start')
+        $prevConsole = @(Get-DisplayedRows -Lines $lastOutputLines -InnerH ([Math]::Max(0, $layout.ConsoleH - 2)) -Mode 'End' -Placeholder '(no output yet — run an action)')
+        $prevBottom = "$bottomLeftV|$bottomRightV"
+        $frameDrawn = $true; $drawnView = $viewKey; $drawnW = $size.Width; $drawnH = $size.Height
+    } else {
+        $prevLeft = @(Update-BoxContent -Lines $visible -Width $listWidth -TopRow 3 -Height $paneHeight -Left $contentX -Mode 'Start' -PrevLines $prevLeft -Inset 0 -Colorize)
+        $prevRight = @(Update-BoxContent -Lines $detailWrp -Width $detailWidth -TopRow 3 -Height $paneHeight -Left ($contentX + $listWidth + 1) -Mode 'Start' -PrevLines $prevRight -Inset 1 -Colorize)
+        $prevConsole = @(Update-BoxContent -Lines $lastOutputLines -Width $contentW -TopRow $layout.ConsoleTop -Height $layout.ConsoleH -Left $contentX -Mode 'End' -Placeholder '(no output yet — run an action)' -PrevLines $prevConsole -Inset 1 -Colorize)
+        if ("$bottomLeftV|$bottomRightV" -ne $prevBottom) {
+            Update-BottomBarText -LeftText $bottomLeftV -RightText $bottomRightV -Width $contentW -Height $size.Height -Left $contentX
+            $prevBottom = "$bottomLeftV|$bottomRightV"
+        }
+    }
+
+    $key = [Console]::ReadKey($true)
+    if ($view -eq 'dashboard') {
         switch ($key.Key) {
             ([ConsoleKey]::UpArrow)   { $dashboardCursor = [Math]::Max(0, $dashboardCursor - 1) }
             ([ConsoleKey]::DownArrow) { $dashboardCursor = [Math]::Min($menuItems.Count - 1, $dashboardCursor + 1) }
@@ -403,9 +407,12 @@ while ($true) {
             default {
                 if ($key.KeyChar -eq 'q' -or $key.KeyChar -eq 'Q') { Clear-Host; return }
                 if ($key.KeyChar -eq '/') {
+                    $frameDrawn = $false
                     $query = Read-TuiLine -Label 'Search all items:'
                     if ($query) {
                         $found = @($catalogAll.Items | Where-Object { "$($_.Title) $($_.RelPath) $($_.Category)" -like "*$query*" })
+                        $lastOutputLines += "Search: $query - $($found.Count) item(s)"
+                        if ($lastOutputLines.Count -gt 60) { $lastOutputLines = @($lastOutputLines[($lastOutputLines.Count - 60)..($lastOutputLines.Count - 1)]) }
                         if ($found.Count -gt 0) {
                             $activeCategory = [pscustomobject]@{ Id = 'search'; Label = "Search: $query" }
                             $searchOverride = $found
@@ -420,38 +427,6 @@ while ($true) {
         continue
     }
 
-    # List view
-    $sourceItems = if ($searchOverride) { @($searchOverride) } else { @($catalogAll.Items | Where-Object { $_.Category -eq $activeCategory.Id }) }
-    if ($listFilter) {
-        $sourceItems = @($sourceItems | Where-Object { "$($_.Title) $($_.RelPath)" -like "*$listFilter*" })
-    }
-    if ($listCursor -ge $sourceItems.Count) { $listCursor = [Math]::Max(0, $sourceItems.Count - 1) }
-    if ($listCursor -lt 0) { $listCursor = 0 }
-    $pageSize = [Math]::Max(1, $paneHeight - 2)
-    $startIdx = [Math]::Min($listCursor, [Math]::Max(0, $sourceItems.Count - $pageSize))
-    $visible = @()
-    for ($i = $startIdx; $i -lt [Math]::Min($sourceItems.Count, $startIdx + $pageSize); $i++) {
-        $mark = if ($i -eq $listCursor) { '> ' } else { '  ' }
-        $visible += "$mark$($sourceItems[$i].Title)"
-    }
-    if ($sourceItems.Count -eq 0) { $visible += '  (no items)' }
-
-    $detail = @()
-    if ($sourceItems.Count -gt 0) {
-        $current = $sourceItems[$listCursor]
-        $detail += @($current.RelPath, '')
-        $detail += @(Get-PreviewLines -RelPath $current.RelPath -Count ([Math]::Max(5, $paneHeight - 6)))
-    } else {
-        $detail += @('No items match.')
-    }
-    $filterText = if ($listFilter) { "Filter: $listFilter" } else { "Items: $($sourceItems.Count)" }
-
-    Write-FrameBox -Title $activeCategory.Label -Lines $visible -Width $listWidth -Height $paneHeight -Left 0 -Glyphs $glyphs -BorderColor ([ConsoleColor]::Cyan)
-    Write-FrameBox -Title "DETAILS & STATUS - $filterText" -Lines $detail -Width $detailWidth -Height $paneHeight -Left ($listWidth + 1) -Glyphs $glyphs -BorderColor ([ConsoleColor]::Gray)
-    [Console]::SetCursorPosition(0, $size.Height - 2)
-    Write-Host "[Up/Dn] Navigate  [Enter] Open file  [/] Filter  [Esc] Back" -ForegroundColor Gray
-
-    $key = [Console]::ReadKey($true)
     switch ($key.Key) {
         ([ConsoleKey]::UpArrow)   { $listCursor = [Math]::Max(0, $listCursor - 1) }
         ([ConsoleKey]::DownArrow) { $listCursor = [Math]::Min([Math]::Max(0, $sourceItems.Count - 1), $listCursor + 1) }
@@ -462,14 +437,35 @@ while ($true) {
         ([ConsoleKey]::Home)       { $listCursor = 0 }
         ([ConsoleKey]::End)        { $listCursor = [Math]::Max(0, $sourceItems.Count - 1) }
         ([ConsoleKey]::Enter)      {
-            if ($sourceItems.Count -gt 0) { Open-StandardsItem -RelPath $sourceItems[$listCursor].RelPath }
+            if ($sourceItems.Count -gt 0) {
+                $openRel = $sourceItems[$listCursor].RelPath
+                Open-StandardsItem -RelPath $openRel
+                $lastOutputLines += "Opened: $openRel"
+                if ($lastOutputLines.Count -gt 60) { $lastOutputLines = @($lastOutputLines[($lastOutputLines.Count - 60)..($lastOutputLines.Count - 1)]) }
+            }
         }
         ([ConsoleKey]::Escape)     { $view = 'dashboard' }
         default {
             if ($key.KeyChar -eq '/') {
+                $frameDrawn = $false
                 $query = Read-TuiLine -Label 'Filter:'
-                if ($null -ne $query) { $listFilter = $query; $listCursor = 0 }
+                if ($null -ne $query) { $listFilter = $query; $listCursor = 0; $lastOutputLines += "Filter: $query" }
             }
         }
     }
+}
+} catch {
+    $errText = ($_ | Out-String)
+    $logPath = Join-Path $PSScriptRoot 'logs\helix-standards-tui.log'
+    try { $null = New-Item -ItemType Directory -Path (Split-Path -Parent $logPath) -Force; $nl = [Environment]::NewLine; ('[' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ']' + $nl + $errText + $nl + '---' + $nl) | Out-File -LiteralPath $logPath -Append -Encoding utf8 } catch { }
+    try { [Console]::CursorVisible = $true } catch { }
+    Clear-Host
+    Write-Host 'HELIX STANDARDS TUI — crashed. Error:' -ForegroundColor Red
+    Write-Host $errText -ForegroundColor Yellow
+    Write-Host "Full error logged to: $logPath" -ForegroundColor Gray
+    Write-Host 'Press any key to exit...'
+    try { $null = [Console]::ReadKey($true) } catch { }
+    exit 1
+} finally {
+    try { [Console]::CursorVisible = $true } catch { }
 }

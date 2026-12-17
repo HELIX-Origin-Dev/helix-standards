@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-17
+
+### Changed
+
+- **Standards TUI three-pane rewrite:** the tools browser now uses the org three-pane design — framed title bar, aligned actions list beside a wrapped, colorized DETAILS & STATUS pane (file preview), a CONSOLE pane logging open/search/filter actions, and a framed hint bar. Frames draw once per view+size with content-only updates on navigation (no flicker), the terminal is never auto-maximized, and the cursor is hidden while the TUI is active. Shared frame primitives now live in `tools/frame.ps1` (copied from the HELIX App Manager frame, kept in sync per project); catalog building, headless `-List`/`-Category`/`-Search`/`-Version` modes, and cross-platform open behavior are unchanged.
+- **Canonical glyph standard:** frame glyphs aligned to the windows-* Theme standard (UTF-8 rounded set, OEM block-element set, ASCII fallback; full field set, string-typed values).
+
+### Added
+
+- **Standardized TUI test suite:** `tools/tests/` numbered suites (01 AST/PS 5.1 compatibility, 02 glyph standard, 03 catalog headless) with shared `_harness.ps1` and `Run-Tests.ps1` runner (46 checks).
+
+### Fixed
+
+- Shared frame denoiser: plugin-timings block exit now terminates at its footer line, so real output following the block is no longer swallowed.
+
 ## [1.2.0] - 2026-12-17
 
 ### Changed
