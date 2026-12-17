@@ -15,6 +15,11 @@
 #   when prior CI artifacts substitute, but a leg that ran and failed is
 #   a genuine failure and blocks publish.
 #
+# - ELECTRON/MULTI-OS STANDARD: the release workflow is NOTES-ONLY —
+#   it creates the release and presets slots; standalone per-platform
+#   packaging runners (windows/linux/macos templates alongside this
+#   one) build and attach every asset. Delete probe/package/asset
+#   publishing from Electron-style adaptations of this template.
 # - DECOUPLED-RUNNER REMEDIATION: when any runner pool is impaired
 #   (failed-start / capacity trouble — currently hosted macOS), move that
 #   platform's build OUT of this workflow into a standalone workflow
