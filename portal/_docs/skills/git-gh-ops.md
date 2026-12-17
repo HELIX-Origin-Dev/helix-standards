@@ -27,10 +27,10 @@ The `git-gh-ops` skill provides a strict cross-shell operational runbook for `gi
 6. **Automation Tokens & PR Triggers**
    - Privileged workflows (labeling, label sync, stale, auto-merge) pass `${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}` — elevated org token with default-token fallback.
    - Use the plain `pull_request` trigger with a same-repo job guard; never `pull_request_target` (blocked by default in public repos since Dec 2026 → `startup_failure`).
-   - Draft release notes come from the matching `CHANGELOG.md` section (PowerShell workflows extract it and fail if missing); enrich with the release-notes template at publish time via `--notes-file`.
-7. **Direct Unsandboxed Remote & Auth Execution**
-   - Run purely local `git` commands (`status`, `diff`, `log`, `add`, `commit`, `tag`) inside the sandbox.
-   - Run `gh` CLI commands (which read external `GH_CONFIG_DIR` auth config) and remote `git` network commands (`push`, `pull`, `fetch`, `clone`) directly outside the sandbox (`BypassSandbox: true`) on the first attempt without probing the sandbox first, and batch approved multi-repo pushes sequentially in one command.
+   - Release notes come from the matching tagged `CHANGELOG.md` section — the single source of truth. Electron releases are automatic (published, not draft): `release.yml` renders the body from that section via the release-notes template; no separately maintained notes files.
+7. **Remote & Auth Execution Environment**
+   - Run purely local `git` commands (`status`, `diff`, `log`, `add`, `commit`, `tag`) in any environment.
+   - Run `gh` CLI commands (which read external `GH_CONFIG_DIR` auth config) and remote `git` network commands (`push`, `pull`, `fetch`, `clone`) where network + credentials actually work — sandboxed harnesses commonly fail them with access/host errors; switch environment instead of probing/looping, and batch approved multi-repo pushes sequentially in one command.
 
 ## Standard Release Tag & Publish Flow
 
@@ -39,7 +39,7 @@ flowchart TD
     Clean["1. Verify clean main + pushed commits"] --> Tags["2. Check existing tags (read-only)"]
     Tags --> Approve["3. Request user approval for tag + push"]
     Approve --> Watch["4. Monitor workflow run via gh run view"]
-    Watch --> Assets["5. Inspect draft assets via gh release view"]
-    Assets --> Publish["6. Apply --notes-file & publish (--draft=false --latest)"]
-    Publish --> Verify["7. Confirm isDraft=false and live release URL"]
+    Watch --> Assets["5. Inspect assets via gh release view"]
+    Assets --> Publish["6. Release auto-publishes (Latest, not draft) from CHANGELOG section"]
+    Publish --> Verify["7. Confirm isDraft=false, all arch legs present, live URL"]
 ```

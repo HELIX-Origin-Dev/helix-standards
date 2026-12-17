@@ -6,7 +6,7 @@ Tracking planned improvements for the **HELIX Standards** Antigravity plugin and
 
 - Standalone Antigravity plugin bundle (`plugin.json`, `rules/helix-standards.md`, and 6 skills: `git-gh-ops`, `helix-platform`, `release`, `release-notes`, `research`, `verify`).
 - Configurable cross-OS installers (`scripts/install.ps1`, `install.bat`, `install.sh`) supporting copy mode and safe junction/symlink mode (`-Link` / `--link`) with zero hardcoded paths.
-- Local and CI validation (`scripts/validate.mjs`, `.github/workflows/ci.yml`), automated mdBook documentation (`helix-standards.helix-origin.club`), and full `.github/branding/` kit.
+- Local and CI validation (`scripts/validate.mjs`, `.github/workflows/ci.yml`), automated portal documentation (`helix-standards.helix-origin.club`; mdBook retired org-wide), and full `.github/branding/` kit.
 
 ## Planned Milestones
 

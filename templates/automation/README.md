@@ -15,6 +15,7 @@ Copy these files into a repo's `.github/` when bootstrapping automation
 | `dependabot.yml` | `.github/dependabot.yml` | GitHub Actions ecosystem (all repos) |
 | `dependabot.npm.yml` | `.github/dependabot.yml` (instead) | Adds weekly grouped npm updates — use only where `package.json` exists |
 | `workflows/codeql.yml` | `.github/workflows/codeql.yml` | JavaScript/TypeScript repos only |
+| `workflows/announce-to-hub.yml` | `.github/workflows/announce-to-hub.yml` | Dispatches the hub announcer on release/`portal/**` docs pushes (purpose-thread comments; warns-and-skips without `PAT_TOKEN`) |
 | `ISSUE_TEMPLATE/*.yml` | `.github/ISSUE_TEMPLATE/` | Skip when a repo already has richer templates |
 | `pull_request_template.md` | `.github/pull_request_template.md` | Skip when a repo already has one |
 | `CODEOWNERS` | `.github/CODEOWNERS` | `* @og-nimbi` |

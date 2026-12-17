@@ -11,7 +11,7 @@ weight: 6
 - **No Premature Version Bumps:** During normal feature or bug-fix work, keep unreleased notes under `## [Unreleased]` in `CHANGELOG.md`.
 
 > [!WARNING]
-> Do not create version tags, rename `[Unreleased]` to a version heading, or bump version files mid-development — version decisions happen **at release time only**, using the SemVer rules below. Premature bumps break the changelog contract other tooling (and release notes) rely on.
+> Do not create version tags, rename `[Unreleased]` to a version heading, or bump version files mid-development — version decisions happen **at release time**, using the SemVer rules below. The one mid-development exception is the **asset-driven bump**: anything shipping in release assets (including installer/packaging changes) warrants a bump declared in the same change, recorded under `[Unreleased]`; the tag/release itself is still cut only at release time.
 - **Semantic Versioning (`major.minor.patch`):**
   - `MAJOR`: breaking changes after `1.0.0`
   - `MINOR`: backwards-compatible new features or architectural enhancements
@@ -36,6 +36,7 @@ Runs proportionate, non-looping local hygiene verification on workspace changes:
 - Inspects `git status --short`, `git diff`, and `git diff --check` read-only.
 - Confirms `HANDOFF.md`, `research/`, `.env*`, and credential files are ignored and absent from staged changes.
 - Re-reads modified files and runs only the relevant local test/check commands before reporting observed pass/fail results.
+- Electron apps: typecheck + lint + build (`--no-package`) + local CDP lane; a Windows-only green is half the gate — real-Linux (VM) and CI macOS legs complete it.
 
 ## Pre-Edit Research (`research`)
 

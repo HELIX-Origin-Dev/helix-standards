@@ -19,3 +19,4 @@ Highlights (the canonical rules win on any conflict):
 - Mutating `git`/`gh` actions always need explicit approval; target repos explicitly (`git -C`, `gh -R`).
 - Never commit secrets or local-only artifacts (`HANDOFF.md`, `.opencode/`, `.env*`, logs).
 - Every project follows per-OS native security baselines (see rules).
+- Electron apps follow the org Electron standard (bottom-bar dock, minimal titlebar, modern-XP, bundled pinned tools, dry-run-only installer verification — see rules).

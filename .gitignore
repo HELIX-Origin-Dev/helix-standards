@@ -7,7 +7,7 @@ mermaid-init.js
 
 # Local scratch & continuity artifacts
 HANDOFF.md
-research/
+/research/
 
 # Secrets, environment files & signing material
 .env

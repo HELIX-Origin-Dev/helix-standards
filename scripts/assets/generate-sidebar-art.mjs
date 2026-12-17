@@ -141,9 +141,10 @@ const wasmDir = path.join(
   process.arch === 'arm64' ? 'x86' : 'x64',
 );
 await initializeImageMagickx64(fs.readFileSync(path.join(wasmDir, 'magick.wasm')));
+const fontsDir = path.join(process.env.WINDIR || 'C:/Windows', 'Fonts');
 for (const [name, file] of [
-  ['Segoe UI', 'C:\\Windows\\Fonts\\segoeui.ttf'],
-  ['Segoe UI Bold', 'C:\\Windows\\Fonts\\segoeuib.ttf'],
+  ['Segoe UI', path.join(fontsDir, 'segoeui.ttf')],
+  ['Segoe UI Bold', path.join(fontsDir, 'segoeuib.ttf')],
 ]) {
   if (fs.existsSync(file)) Magick.addFont(name, fs.readFileSync(file));
 }

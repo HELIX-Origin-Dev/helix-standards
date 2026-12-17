@@ -1,12 +1,12 @@
 ---
 title: "HELIX Platform & Pages (`helix-platform`)"
-description: "The helix-platform skill codifies deployment, domain routing, mdBook styling, and portal synchronization rules across all HELIX-Origin-Dev repositories."
+description: "The helix-platform skill codifies deployment, domain routing, portal docs sites, and hub synchronization rules across all HELIX-Origin-Dev repositories."
 slug: "skills/helix-platform"
 category: "Skills Reference"
 weight: 5
 ---
 
-The `helix-platform` skill codifies deployment, domain routing, mdBook styling, and portal synchronization rules across all `HELIX-Origin-Dev` repositories.
+The `helix-platform` skill codifies deployment, domain routing, portal docs sites, and hub synchronization rules across all `HELIX-Origin-Dev` repositories. (mdBook is retired org-wide; the shared Obsidian portal layout below is the standard.)
 
 ## GitHub Pages & Subdomain Architecture
 
@@ -36,12 +36,12 @@ Every repository ships a complete `.github/branding/` kit plus a root `.github/s
 
 - **Automation suite (mandatory, every repo):** canonical copies in this repo's `templates/automation/` — path PR labeling, label-taxonomy sync (`labels.yml` upsert), stale hygiene (60d/14d, `pinned`/`security` exempt), triage auto-assign to `@og-nimbi`, Dependabot (weekly grouped; npm where `package.json` exists) with patch/minor auto-merge after checks, issue forms + PR template + `CODEOWNERS`, CodeQL for JS/TS repos. Privileged workflows use `${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}` and the plain `pull_request` trigger (never `pull_request_target` — blocked by default in public repos). Pin `setup-node` to the latest LTS and keep `actions/*` at latest majors.
 - **Modular tests (PowerShell repos):** thin runner + `_harness.ps1` + per-area `*.Tests.ps1` suites with `-Filter` targeted runs (starters in `templates/tests/`); no monolithic test scripts; green on PS 5.1 + 7.
-- **Root files:** `README.md`, MIT `LICENSE`, `CHANGELOG.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.gitignore` everywhere; mdBook/branding sets on project sites. Hub and org-profile repos are explicitly excluded from the mdBook/docs set (no `docs/`/`book.toml`). `.gitignore` must always cover local agent artifacts (`/.opencode/`, `AGENTS.md`, `HANDOFF.md`, `CLAUDE.md`, `/.cursor/`, `/.continue/`) — never tracked, untrack on sight.
+- **Root files:** `README.md`, MIT `LICENSE`, `CHANGELOG.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.gitignore`, and `VERSION` everywhere; portal/branding sets on project sites (mdBook retired — no `book.toml`/`docs/`). Hub and org-profile repos are explicitly excluded from the portal/docs set. `.gitignore` must always cover local agent artifacts (`/.opencode/`, `AGENTS.md`, `HANDOFF.md`, `CLAUDE.md`, `/.cursor/`, `/.continue/`) — never tracked, untrack on sight.
 - **Agent integrations & TUI:** distribution templates for all major agents (Antigravity installers, universal `AGENTS.md`, Claude Code, Copilot, Cursor) in `templates/agents/`, plus a cross-platform two-pane TUI (`tools/Start-HelixStandardsTui.ps1`, `.cmd`/`.sh` launchers) browsing rules/skills/agents/templates/docs on Windows, Linux, and macOS.
 
 ## Org Hub & Profile Synchronization
 
 Whenever flagship projects or site metadata change:
 
-- Update `assets/js/config.js` (`repoMeta`), `assets/img/repos/<repo>.png` (`256x256`), and `assets/img/repos/<repo>.preview.png` (`1280x640`) in `HELIX-Origin-Dev.github.io` (leaving automated `data/status.json` intact).
-- Keep `profile/README.md` and `discussions/seed.json` in `HELIX-Origin-Dev/.github` aligned with active repositories and domains.
+- Keep each repo's `.github/hub.json` current (display_name, category — matching its single `helix-cat-*` topic from `health.helix-origin.club/tags` — featured, docs_title/docs_url, platforms, topics, card image sources). The hub catalog is hub.json-authoritative: hub-side config is only a fallback, and card WebPs are generated hub-side from the hub.json sources (leaving automated `data/status.json` intact).
+- Keep `profile/README.md` in `HELIX-Origin-Dev/.github` aligned with active repositories and domains. Announcements live as comments in the Releases/Docs/General purpose threads (Announcements category, discussions host `.github`), posted by the hub announcer with a weekly Monday 06:17 UTC rewrite; zero-comment seed threads are pruned by the gated `prune-discussions` workflow — never delete/recreate a purpose thread. The hub home carries no giscus widget/section.

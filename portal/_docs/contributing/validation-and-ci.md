@@ -18,7 +18,7 @@ It checks:
 
 1. **`plugin.json` Schema & Asset Check:** Confirms only supported Antigravity top-level fields (`name`, `displayName`, `version`, `description`, `logo`, `suggestedPrompts`, `author`, `homepage`, `repository`, `disabled`) are used and `assets/logo.png` exists.
 2. **Rules & Skills Frontmatter:** Verifies `rules/helix-standards.md`, checks every `skills/<name>/SKILL.md` YAML `name` matches its directory name, and ensures non-empty descriptions.
-3. **Documentation Integrity:** Confirms `book.toml`, `docs/CNAME`, valid JSON in `docs/health`, and verifies every `.md` target linked in `docs/SUMMARY.md` exists on disk (`create-missing = false`).
+3. **Documentation Integrity:** Confirms the portal layout (`portal/_config.yml`, non-empty `portal/CNAME`, a non-empty `portal/_docs` collection whose every page carries title/slug/category/weight front matter) and that `.github/workflows/pages.yml` generates the `_site/health` endpoint. (mdBook is retired; there is no `book.toml`/`docs/` set to validate.)
 4. **Hardcoded Path Hygiene:** Scans tracked text files to block accidental Windows drive paths or personal home paths (`/Users/<name>`, `/home/<name>`).
 
 ## Automated Workflows

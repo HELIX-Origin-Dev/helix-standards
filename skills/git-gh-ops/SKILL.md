@@ -21,10 +21,10 @@ Apply this runbook whenever running `git` or `gh` commands, especially across mu
 - **Split local vs. remote/network execution:**
   - Never combine local git mutations (`add`, `commit`, `tag`) and remote network commands (`git push`, `gh ...`) in the same command call.
   - Keep local commands clean and atomic, and run remote `git push` or `gh` calls as separate single-purpose steps.
-- **Sandbox boundary for `git` vs. `gh` (`BypassSandbox`):**
-  - **Local `git` (`BypassSandbox: false`):** Run `status`, `diff`, `log`, `tag --list`, `add`, `commit`, and `tag` inside the sandbox.
-  - **Remote `git` & all `gh` commands (`BypassSandbox: true` on first try):** Always run `git push/pull/fetch/clone` and all `gh` commands directly with `BypassSandbox: true` without probing the sandbox first (`gh` reads external `GH_CONFIG_DIR` auth config which fails with `Access is denied` inside the sandbox, and remote `git` cannot reach `github.com` without network).
-  - **Multi-repo push batching:** Once approved for multiple repos, push them sequentially in a single unsandboxed command (checking `$LASTEXITCODE`) rather than firing N parallel approval prompts.
+- **Execution environment for `git` vs. `gh`:**
+  - **Local `git`:** Run `status`, `diff`, `log`, `tag --list`, `add`, `commit`, and `tag` in any environment.
+  - **Remote `git` & all `gh` commands:** Run them where outbound network + auth config (`GH_CONFIG_DIR`) actually work. Sandboxed harnesses commonly fail these with access/host errors (`Access is denied`, `Could not resolve host`) that say nothing about the command — do not probe a known-broken sandbox first and do not loop on that failure; switch environment instead.
+  - **Multi-repo push batching:** Once approved for multiple repos, push them sequentially in a single command (checking `$LASTEXITCODE`) rather than firing N parallel approval prompts.
 - **Pass multiline text via file:** Always pass multiline release notes, PR bodies, or issue bodies using `--notes-file "<path>"` or `--body-file "<path>"` rather than inline quoted newlines.
 
 ## 2. Pre-Commit & `.gitignore` Hygiene Checklist
@@ -65,30 +65,24 @@ Do **not** guess `gh --json` field names. Run `gh <cmd> --json invalid` or consu
 - **`gh run view <run-id> -R <owner>/<repo>`**
   - Verify all matrix jobs succeeded (or inspect `--log-failed` / `--job=<id>` if a job failed).
 
-## 5. Release Tagging & Draft Publishing Runbook
+## 5. Release Tagging & Publishing Runbook (automatic, dispatch model)
 
-1. Confirm `main` is committed, clean (`git status --short` empty), and pushed to `origin`.
+Releases are **automatic, not draft** for the Electron apps: pushing the tag triggers `release.yml`, which dispatches the repo's `ci.yml` with the tag ref into the lab `electron-package` profile (packaging happens exactly once, at release scope), reuses those artifacts by SHA, renders the body from the tagged `CHANGELOG.md` section, and creates the release **published + Latest** — there is no draft/publish step and no separately maintained notes file. Asset filenames carry no version number (x64 Setup name unchanged; arm64 Setup takes an `-arm64` suffix); the version lives in the tag + release title.
+
+1. Confirm `main` is committed, clean (`git status --short` empty), and pushed to `origin`; the target version is already declared in `VERSION` (and `CHANGELOG.md` has the dated section) — asset-driven bumps land in the same change as the work that ships.
 2. Verify existing tags read-only: `git -C "<repo>" tag --list --sort=-version:refname`.
 3. Request approval with exact commands to create and push annotated SemVer tag `vX.Y.Z`:
    ```powershell
    git -C "<repo>" tag -a vX.Y.Z -m "Release vX.Y.Z"
    git -C "<repo>" push origin vX.Y.Z
    ```
-4. Monitor triggered workflow (`gh run list` / `gh run view`) until all OS/platform jobs finish and the draft release exists.
-5. Verify draft release assets via `gh release view vX.Y.Z -R <owner>/<repo> --json name,tagName,isDraft,assets,url`.
-6. Apply finalized notes (`--notes-file`) and publish:
-   ```powershell
-   gh release edit vX.Y.Z -R "<owner>/<repo>" --title "<Project> vX.Y.Z" --notes-file "<notes-path>" --draft=false --latest
-   ```
-7. Post-publish verification:
-   ```powershell
-   gh release view vX.Y.Z -R "<owner>/<repo>" --json name,tagName,isDraft,publishedAt,url
-   ```
-   Confirm `isDraft` is `false` and the public `url` resolves cleanly.
+4. Monitor triggered workflow (`gh run list` / `gh run view`) until all OS/platform/arch jobs finish and the published release exists.
+5. Verify release assets via `gh release view vX.Y.Z -R <owner>/<repo> --json name,tagName,isDraft,isPrerelease,publishedAt,assets,url`.
+6. Post-publish verification: confirm `isDraft` is `false`, `isPrerelease` matches intent, assets include every expected OS/arch leg, and the public `url` resolves cleanly. (For non-Electron repos still using manual drafts, finalize notes with `--notes-file` and publish via `gh release edit ... --draft=false --latest` only after the same asset verification.)
 
 ## 6. PR & Branch Lifecycle (no stale/reused update branches)
 
-Update branches are single-use: one branch → one PR → deleted on merge. A merged branch is dead; never push new commits or later releases onto it (recycling a stale `wip/*` branch left behind by a merged PR is exactly the failure this prevents).
+Update branches are single-use: one branch → one PR → deleted on merge. A merged branch is dead; never push new commits or later releases onto it (recycling a stale `wip/*` branch left behind by a merged PR is exactly the failure this prevents). Repos whose protection allows direct `main` pushes (the current Electron apps) may instead land verified, atomic commits directly on `main` — gates still run locally first, and force-pushing `main` needs explicit approval.
 
 1. **Create fresh per change:** branch from an up-to-date `main` (`git fetch` first) with a descriptive name for that change only. Never reuse a branch name whose PR already merged.
 2. **Merge with branch deletion (approval required — mutating):**

@@ -3,7 +3,7 @@ name: release-notes
 description: Prepare semantic version proposals and professional release notes at actual release time
 ---
 
-Use only when the user asks to plan, draft, or publish a release. Never assign versions to ordinary work.
+Use only when the user asks to plan, draft, or publish a release. Never assign versions to ordinary work — except the asset-driven rule: anything shipping in release assets (including installer/packaging changes) warrants a version bump declared in the same change, recorded under `Unreleased`; tags/releases are still cut only at release time.
 
 ## Workflow
 1. **Confirm intent.** If no release declared, summarize eligible `Unreleased` items and stop (no version).
@@ -24,7 +24,7 @@ Use only when the user asks to plan, draft, or publish a release. Never assign v
 | Links | `## 🔗 Links` |
 | Thanks | `## 🙏 Thanks` |
 
-6. **After approval:** move `Unreleased` into a dated release section and leave a fresh `Unreleased`. Before running tagging/publishing `git`/`gh` commands, show the exact commands and ask for explicit user approval.
+6. **After approval:** move `Unreleased` into a dated release section and leave a fresh `Unreleased`. Before running tagging/publishing `git`/`gh` commands, show the exact commands and ask for explicit user approval. For the Electron apps the tagged `CHANGELOG.md` section is the single source of truth — the release workflow renders the published (non-draft) release body from it via this template, so the changelog section must be detailed and 100% accurate; no separately maintained notes files.
 7. **Verify:** emoji headings present, links real, no secrets/local paths/fabricated details.
 
 Hard rules: no fabricated versions/dates/links/results; no secrets/webhook URLs/local paths in tracked notes; schema `version` != product release.

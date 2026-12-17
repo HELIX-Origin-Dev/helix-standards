@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **Standards overhaul to shipped reality:** mdBook guidance replaced by the shared portal layout everywhere (`rules/`, `helix-platform` skill, portal `_docs`, README/ROADMAP); repo topics now require exactly one primary `helix-cat-*` topic (canonical set at `health.helix-origin.club/tags`) with `.github/hub.json` authoritative for the hub catalog; root-file standard gains `VERSION` as the app-version source and the portal site set; discussion routing rewritten to the shipped model (per-channel comments in the Releases/Docs/General purpose threads, unified announcer format with weekly Monday rewrite, gated `prune-discussions` for zero-comment seeds, no giscus widget on the hub home); release flow documented as automatic/dispatch-model (tag → `ci.yml` dispatch → lab `electron-package`, x64 + arm64, version-free asset names) with asset-driven version bumps; Electron shell/installer standards (bottom-bar dock, minimal titlebar, modern-XP, single-instance, bundled pinned tools, org-wide LockedList/WinShell NSIS plugins, dry-run-only installer verification) added to the rules and agent-template highlights; harness-specific `BypassSandbox` wording replaced with environment-neutral network/auth guidance; validator documentation aligned to the portal checks it actually runs; fixed the unanchored `research/` gitignore rule that was hiding the `skills/research/` skill from git (now root-anchored `/research/`, skill tracked).
+
 ### Added
 
 - **Agent integrations for all major agents + cross-platform standards TUI:** distribution templates under `templates/agents/` (universal `AGENTS.md`, Claude Code, Copilot, Cursor — Antigravity via existing installers) and a two-pane PowerShell TUI at `tools/Start-HelixStandardsTui.ps1` (`.cmd`/`.sh` launchers) browsing rules/skills/agents/templates/docs on Windows, Linux, and macOS, with headless `-List`/`-Category`/`-Search`/`-Version` and a CI smoke step on Ubuntu + Windows.

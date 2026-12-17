@@ -18,6 +18,7 @@ Highlights (full text wins on any conflict):
 - Mutating `git`/`gh` actions always need explicit approval; target repos explicitly (`git -C`, `gh -R`).
 - Never commit secrets or local-only artifacts (`HANDOFF.md`, `.opencode/`, `AGENTS.md` generated locally, `.env*`, logs).
 - Every project follows per-OS native security baselines (see rules).
+- Electron apps follow the org Electron standard (bottom-bar dock, minimal titlebar, modern-XP, bundled pinned tools, dry-run-only installer verification — see rules).
 - Workflows: latest action majors, `setup-node` pinned to the latest LTS Node, privileged steps use `PAT_TOKEN || GITHUB_TOKEN`.
 
 ## Skills
