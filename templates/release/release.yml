@@ -17,8 +17,8 @@
 #
 # - ELECTRON/MULTI-OS STANDARD: the release workflow is NOTES-ONLY —
 #   it creates the release and presets slots; standalone per-platform
-#   packaging runners (windows/linux/macos templates alongside this
-#   one) build and attach every asset. Delete probe/package/asset
+#   packaging workflow (packaging-build.yml template alongside this
+#   one) builds and attaches every asset. Delete probe/package/asset
 #   publishing from Electron-style adaptations of this template.
 # - DECOUPLED-RUNNER REMEDIATION: when any runner pool is impaired
 #   (failed-start / capacity trouble — currently hosted macOS), move that
