@@ -6,30 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [1.3.0] - 2026-12-17
+## [0.1.0] - 2026-12-17
 
 ### Changed
 
 - **Standards TUI three-pane rewrite:** the tools browser now uses the org three-pane design — framed title bar, aligned actions list beside a wrapped, colorized DETAILS & STATUS pane (file preview), a CONSOLE pane logging open/search/filter actions, and a framed hint bar. Frames draw once per view+size with content-only updates on navigation (no flicker), the terminal is never auto-maximized, and the cursor is hidden while the TUI is active. Shared frame primitives now live in `tools/frame.ps1` (copied from the HELIX App Manager frame, kept in sync per project); catalog building, headless `-List`/`-Category`/`-Search`/`-Version` modes, and cross-platform open behavior are unchanged.
 - **Canonical glyph standard:** frame glyphs aligned to the windows-* Theme standard (UTF-8 rounded set, OEM block-element set, ASCII fallback; full field set, string-typed values).
+- **Standards overhaul to shipped reality:** mdBook guidance replaced by the shared portal layout everywhere (`rules/`, `helix-platform` skill, portal `_docs`, README/ROADMAP); repo topics now require exactly one primary `helix-cat-*` topic (canonical set at `health.helix-origin.club/tags`) with `.github/hub.json` authoritative for the hub catalog; root-file standard gains `VERSION` as the app-version source and the portal site set; discussion routing rewritten to the shipped model (per-channel comments in the Releases/Docs/General purpose threads, unified announcer format with weekly Monday rewrite, gated `prune-discussions` keep-listing purpose threads plus one seeded intro post per community category (`seed-discussion-intros`), no giscus widget on the hub home); release flow documented as automatic/dispatch-model (tag → `ci.yml` dispatch → lab `electron-package`, x64 + arm64, version-free asset names) with asset-driven version bumps; Electron shell/installer standards (bottom-bar dock, minimal titlebar, modern-XP, single-instance, bundled pinned tools, org-wide LockedList/WinShell NSIS plugins, dry-run-only installer verification) added to the rules and agent-template highlights; harness-specific `BypassSandbox` wording replaced with environment-neutral network/auth guidance; validator documentation aligned to the portal checks it actually runs; fixed the unanchored `research/` gitignore rule that was hiding the `skills/research/` skill from git (now root-anchored `/research/`, skill tracked).
+- Standardized the master logo border to the org-wide frame (rounded rect inset 40, radius 220, 28px gradient stroke @1024) via the new `scripts/assets/standardize-master-border.mjs`, and regenerated all branding icons (PNG size set and ICOs) via the new `scripts/assets/generate-icons.mjs`. Plugin `assets/logo.png` refreshed from the standardized master.
+- Regenerated all social cards (GitHub, OpenGraph, X/Twitter) and platform banners as **brand-only assets** with no UI screenshots or version numbers, via per-repo `generate-social-preview.mjs`/`generate-banners.mjs` generators.
 
 ### Added
 
 - **Standardized TUI test suite:** `tools/tests/` numbered suites (01 AST/PS 5.1 compatibility, 02 glyph standard, 03 catalog headless) with shared `_harness.ps1` and `Run-Tests.ps1` runner (46 checks).
-
-### Fixed
-
-- Shared frame denoiser: plugin-timings block exit now terminates at its footer line, so real output following the block is no longer swallowed.
-- **Windows PowerShell 5.1 parsing:** UTF-8 BOMs added to the new frame/test scripts (without a BOM, 5.1 ANSI-decodes UTF-8 and byte `0x91` in block glyphs becomes a smart quote that breaks string parsing); all scripts parse clean under real 5.1.
-
-## [1.2.0] - 2026-12-17
-
-### Changed
-
-- **Standards overhaul to shipped reality:** mdBook guidance replaced by the shared portal layout everywhere (`rules/`, `helix-platform` skill, portal `_docs`, README/ROADMAP); repo topics now require exactly one primary `helix-cat-*` topic (canonical set at `health.helix-origin.club/tags`) with `.github/hub.json` authoritative for the hub catalog; root-file standard gains `VERSION` as the app-version source and the portal site set; discussion routing rewritten to the shipped model (per-channel comments in the Releases/Docs/General purpose threads, unified announcer format with weekly Monday rewrite, gated `prune-discussions` keep-listing purpose threads plus one seeded intro post per community category (`seed-discussion-intros`), no giscus widget on the hub home); release flow documented as automatic/dispatch-model (tag → `ci.yml` dispatch → lab `electron-package`, x64 + arm64, version-free asset names) with asset-driven version bumps; Electron shell/installer standards (bottom-bar dock, minimal titlebar, modern-XP, single-instance, bundled pinned tools, org-wide LockedList/WinShell NSIS plugins, dry-run-only installer verification) added to the rules and agent-template highlights; harness-specific `BypassSandbox` wording replaced with environment-neutral network/auth guidance; validator documentation aligned to the portal checks it actually runs; fixed the unanchored `research/` gitignore rule that was hiding the `skills/research/` skill from git (now root-anchored `/research/`, skill tracked).
-
-### Added
-
 - **Agent integrations for all major agents + cross-platform standards TUI:** distribution templates under `templates/agents/` (universal `AGENTS.md`, Claude Code, Copilot, Cursor — Antigravity via existing installers) and a two-pane PowerShell TUI at `tools/Start-HelixStandardsTui.ps1` (`.cmd`/`.sh` launchers) browsing rules/skills/agents/templates/docs on Windows, Linux, and macOS, with headless `-List`/`-Category`/`-Search`/`-Version` and a CI smoke step on Ubuntu + Windows.
 - **Modular test suites standard (mandatory for PowerShell repos):** thin `Run-Tests.ps1` runner (`-Filter` targeted runs, `-ListSuites`) over per-area `*.Tests.ps1` suites sharing `_harness.ps1`; monolithic test scripts are prohibited. Starter harness/runner in `templates/tests/`. Applied org-wide (Utility Manager 106, CFA 57, MKLink 59 assertions green on PS 5.1 + 7).
 - **Repo automation suite standard (mandatory):** path-based PR labeling, label taxonomy sync, stale hygiene, triage auto-assign, Dependabot with patch/minor auto-merge, issue forms/PR template/CODEOWNERS, and CodeQL for JS/TS repos — canonical templates in `templates/automation/`. Privileged workflows use `${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}`; plain `pull_request` trigger only (GitHub blocks `pull_request_target` by default in public repos since Dec 2026).
@@ -48,8 +37,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Canonical mdBook GitHub Pages documentation site (`book.toml`, `docs/`, `docs/health`, `theme/`, and `.github/workflows/pages.yml`) targeting `helix-standards.helix-origin.club`.
 - Complete `.github/branding/` kit standard (rules, `helix-platform` skill, and mdBook docs) alongside 27 generated repo assets and community health files (`SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `ROADMAP.md`).
 
-## [1.1.1] - 2026-12-11
+### Fixed
 
-### Changed
-- Standardized the master logo border to the org-wide frame (rounded rect inset 40, radius 220, 28px gradient stroke @1024) via the new `scripts/assets/standardize-master-border.mjs`, and regenerated all branding icons (PNG size set and ICOs) via the new `scripts/assets/generate-icons.mjs`. Plugin `assets/logo.png` refreshed from the standardized master.
-- Regenerated all social cards (GitHub, OpenGraph, X/Twitter) and platform banners as **brand-only assets** with no UI screenshots or version numbers, via per-repo `generate-social-preview.mjs`/`generate-banners.mjs` generators.
+- Shared frame denoiser: plugin-timings block exit now terminates at its footer line, so real output following the block is no longer swallowed.
+- **Windows PowerShell 5.1 parsing:** UTF-8 BOMs added to the new frame/test scripts (without a BOM, 5.1 ANSI-decodes UTF-8 and byte `0x91` in block glyphs becomes a smart quote that breaks string parsing); all scripts parse clean under real 5.1.

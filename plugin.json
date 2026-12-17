@@ -1,7 +1,7 @@
 {
   "name": "helix-standards",
   "displayName": "HELIX Standards",
-  "version": "1.3.0",
+  "version": "0.1.0",
   "description": "HELIX Origin standards for all major coding agents: global engineering rules, Git/GitHub CLI guardrails, automation templates, modular tests, and a cross-platform TUI browser.",
   "logo": "assets/logo.png",
   "author": {
