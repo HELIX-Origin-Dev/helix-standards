@@ -3,7 +3,7 @@ name: release-notes
 description: Prepare semantic version proposals and professional release notes at actual release time
 ---
 
-Use only when the user asks to plan, draft, or publish a release. Never assign versions to ordinary work — except the asset-driven rule: anything shipping in release assets (including installer/packaging changes) warrants a version bump declared in the same change, recorded under `Unreleased`; tags/releases are still cut only at release time.
+Use only when the user asks to plan, draft, or publish a release. Never assign versions to ordinary work — except the asset-driven rule: anything shipping in release assets (including installer/packaging changes) warrants a bump declared in the same change (workflow/CI/docs-only changes never bump asset repos; no-asset repos count all non-hidden changes), recorded under `Unreleased`; tags/releases are still cut only at release time.
 
 ## Workflow
 1. **Confirm intent.** If no release declared, summarize eligible `Unreleased` items and stop (no version).

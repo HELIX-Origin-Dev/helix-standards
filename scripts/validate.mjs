@@ -170,6 +170,26 @@ function walkTextFiles(dir) {
 
 walkTextFiles(REPO_ROOT);
 
+// 6. Stale release/packaging model phrases must never survive in authored
+// standards surfaces (rules/skills/templates describe shipped reality).
+{
+  const STALE_PHRASES = ['electron-package', 'macos-build.yml', 'windows-build.yml', 'linux-build.yml', 'dispatch model'];
+  const scan = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) { scan(full); continue; }
+      if (!entry.isFile() || !TEXT_EXTS.has(path.extname(entry.name).toLowerCase())) continue;
+      const rel = path.relative(REPO_ROOT, full).replace(/\\/g, '/');
+      fs.readFileSync(full, 'utf8').split(/\r?\n/).forEach((line, idx) => {
+        for (const phrase of STALE_PHRASES) {
+          if (line.includes(phrase)) errors.push(`Stale release/packaging model phrase "${phrase}" in ${rel}:${idx + 1} -> ${line.trim()}`);
+        }
+      });
+    }
+  };
+  for (const d of ['rules', 'skills', 'templates']) scan(path.join(REPO_ROOT, d));
+}
+
 if (errors.length > 0) {
   console.error('Validation failed:');
   for (const err of errors) console.error(` - ${err}`);

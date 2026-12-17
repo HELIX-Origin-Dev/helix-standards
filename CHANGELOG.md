@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
+### Changed
+
+- **Release/packaging architecture standard:** Electron release workflows are notes-only (create release + preset comment-marked packaging slots); assets are built by ONE standalone packaging workflow per app whose per-platform matrix legs run the same daily-check/stagger/attach slot-fill standards (attach-only, runner-availability + genuine-failure issue gates, app priority LZ > NH > R34V > next for stagger slots). Marker-based slots (`<!-- slot:<name> -->`) are the standard for any post-publish notes update — fill-only, abort-untouched, no fallbacks; dedicated standalone workflows may be created per slot as needed. Canonical templates: `templates/release/release.yml` + `templates/release/packaging-build.yml`.
+- **Test-suite boundary:** the helix-test-lab suite provides quality testing only (validation profiles, global suite, CodeQL via each repo's own workflow) and never consumes packaging runners or macOS runners — packaging pools are consumed solely by the apps' packaging workflows, which is what makes stagger scheduling effective against hosted-pool scarcity.
+- **ELECTRON-STANDARDS.md now tracked in this repo:** the canonical Electron standard ships with fresh clones (rules/skills references to it resolve in-repo) instead of living only as a local org-root file with no clone source. Local-only files are never mentioned as sources in tracked content — pull from these tracked standards instead.
+- **TUI standard generalized to all TUIs:** the three-pane design (framed title bar, aligned actions/details/console panes, framed hint bar, frame-once content-only updates, no auto-maximize, cursor discipline, glyph-trio capability selection) is now the org standard for every terminal UI, with per-stack adaptations — PowerShell canonical, Node/TypeScript requiring the most adaptation (render model, raw-mode input, capability detection, small-size breakpoints, snapshot tests), other stacks mapped onto their layout widgets.
+
 ## [0.1.0] - 2026-12-17
 
 ### Changed

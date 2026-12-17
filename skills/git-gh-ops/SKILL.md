@@ -65,9 +65,9 @@ Do **not** guess `gh --json` field names. Run `gh <cmd> --json invalid` or consu
 - **`gh run view <run-id> -R <owner>/<repo>`**
   - Verify all matrix jobs succeeded (or inspect `--log-failed` / `--job=<id>` if a job failed).
 
-## 5. Release Tagging & Publishing Runbook (automatic, dispatch model)
+## 5. Release Tagging & Publishing Runbook (automatic, notes-only release + standalone packaging)
 
-Releases are **automatic, not draft** for the Electron apps: pushing the tag triggers `release.yml`, which dispatches the repo's `ci.yml` with the tag ref into the lab `electron-package` profile (packaging happens exactly once, at release scope), reuses those artifacts by SHA, renders the body from the tagged `CHANGELOG.md` section, and creates the release **published + Latest** — there is no draft/publish step and no separately maintained notes file. Asset filenames carry no version number (x64 Setup name unchanged; arm64 Setup takes an `-arm64` suffix); the version lives in the tag + release title.
+Releases are **automatic, not draft** for the Electron apps: pushing the tag triggers the notes-only `release.yml`, which renders the body from the tagged `CHANGELOG.md` section (asset-free, with pre-appended packaging slots) and creates the release **published + Latest** — there is no draft/publish step and no separately maintained notes file. Assets are built afterwards by the standalone `packaging-build.yml` workflow (daily check, per-platform matrix legs, attach-only slot-fill, manual dispatch with explicit tag). The lab test suite never packages or consumes macOS runners (quality lanes only). Asset filenames carry no version number (x64 Setup name unchanged; arm64 Setup takes an `-arm64` suffix); the version lives in the tag + release title.
 
 1. Confirm `main` is committed, clean (`git status --short` empty), and pushed to `origin`; the target version is already declared in `VERSION` (and `CHANGELOG.md` has the dated section) — asset-driven bumps land in the same change as the work that ships.
 2. Verify existing tags read-only: `git -C "<repo>" tag --list --sort=-version:refname`.

@@ -23,7 +23,7 @@
 # - DECOUPLED-RUNNER REMEDIATION: when any runner pool is impaired
 #   (failed-start / capacity trouble — currently hosted macOS), move that
 #   platform's build OUT of this workflow into a standalone workflow
-#   (templates/release/macos-build.yml) on a daily schedule: it checks
+#   (templates/release/packaging-build.yml) on a daily schedule: it checks
 #   the latest release, skips when the asset exists, otherwise builds
 #   and attaches it. Main release notes carry NO asset-specific
 #   information, but pre-append one comment-marked slot per packaging
@@ -64,10 +64,10 @@ permissions:
   contents: write
 
 jobs:
-  # ── REPLACE: verify/package jobs for this repo (Electron repos dispatch
-  #    their ci.yml electron-package profile here and reuse artifacts by
-  #    SHA; PS repos run their test suite). Keep a probe (below) when
-  #    packaging is matrixed across OS runners.
+  # ── REPLACE: verify/package jobs for this repo (PS repos run their
+  #    test suite here). Electron repos DELETE probe+package entirely:
+  #    their release is notes-only and packaging-build.yml owns assets.
+  #    Keep a probe (below) when packaging is matrixed across OS runners.
   probe:
     name: Probe packaging runs
     runs-on: ubuntu-latest
@@ -81,11 +81,11 @@ jobs:
           GH_TOKEN: ${{ secrets.PAT_TOKEN || github.token }}
         shell: pwsh
         run: |
-          # REPLACE with the repo's probe (Electron: find the dispatched
-          # ci.yml packaging run for this SHA via gh api; set found/run_id.
-          # Runner-capacity skips surface here as found=false with a
-          # zero-step run — publish proceeds with a missing-platform note
-          # instead of failing the whole release.)
+          # REPLACE with the repo's probe (find a prior packaging run for
+          # this commit via gh api; set found/run_id. Runner-capacity
+          # skips surface here as found=false with a zero-step run —
+          # publish proceeds with a missing note instead of failing the
+          # whole release.)
           "found=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "run_id=" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
@@ -217,13 +217,14 @@ jobs:
           $notes.Add('')
           $notes.Add('Thanks to everyone who contributed.')
           # REPLACE: pre-append bottom slots for decoupled packaging
-          # runners — '<!-- slot:<name> -->' + heading + pending line +
-          # '<!-- /slot:<name> -->'. Runners replace only their block.
+          # runners — heading + per-arch comment-marked blocks
+          # ('<!-- slot:<name>-<arch> -->' …pending… '<!-- /slot:<name>-<arch> -->').
+          # Runners fill only their own arch blocks independently.
           Set-Content -LiteralPath $notesPath -Value ($notes -join [Environment]::NewLine) -Encoding UTF8
 
       # REPLACE: download/copy packaged artifacts into place here
-      # (Electron: gh run download <probe run_id> -D artifacts, then
-      # SHA256SUMS.txt).
+      # (repos that still package in-workflow; Electron notes-only
+      # releases attach nothing here — packaging-build.yml owns assets).
 
       - name: Note missing platform builds (runner capacity skips)
         env:
