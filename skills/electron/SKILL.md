@@ -783,7 +783,7 @@ portable signed exe** by a C# launcher stub.
   `helix-standards/templates/release/packaging-build.yml`): daily
   schedule (05:17 UTC) plus manual dispatch with an explicit tag
   (empty = latest release); a check job emits matrix legs only for
-  missing assets, each leg sleeps its per-pool stagger slot, builds on
+  missing assets, each leg waits at its pool smart-queue gate if needed, builds on
   its native runner (packagers refuse cross-packaging), and a single
   serialized attach job attaches whatever built, recomputes
   `SHA256SUMS.txt`, fills each platform's slot, and opens per-platform
@@ -819,11 +819,11 @@ portable signed exe** by a C# launcher stub.
   packaging must not couple platforms to each other or to the release:
   the single `packaging-build.yml` workflow's per-platform matrix jobs
   carry identical gates/logic adapted per leg (fail-fast off, per-pool
-  stagger slots, serialized attach, per-platform genuine-failure
+  smart-queue gates, serialized attach, per-platform genuine-failure
   issues), so an impaired pool delays only its own slot. Decoupling is
   the standing fix for any impaired pool until it fully recovers.
   Packaging builds are **scheduled into non-overlapping slots**
-  (stagger offsets unique per runner type org-wide, assigned in app
+  (smart-queue gates per pool, detection-first, assigned in app
   priority order LZ > NH Reader > R34V Player > next app built —
   macOS 0/25/50m, Windows 75/100/125m, Linux 150/175/200m) so
   simultaneous runs never queue-compete for the same pool. The daily
