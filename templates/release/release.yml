@@ -18,9 +18,10 @@
 # - DECOUPLED-RUNNER REMEDIATION: when any runner pool is impaired
 #   (failed-start / capacity trouble — currently hosted macOS), move that
 #   platform's build OUT of this workflow into a standalone workflow
-#   (templates/release/macos-build.yml) triggered from here AFTER the
-#   publish step. It attaches late assets to the published release and
-#   updates the notes; capacity skips stay noted, genuine failures open
+#   (templates/release/macos-build.yml) on a daily schedule: it checks
+#   the latest release, skips when the asset exists, otherwise builds
+#   and attaches it. It carries a built-in notes render to update the
+#   notes; capacity skips stay noted, genuine failures open
 #   `[release] …` issues. Keep the decoupling until the pool recovers;
 #   never let an impaired pool block publish or drop the platform.
 #
@@ -264,16 +265,6 @@ jobs:
           }
           Write-Host 'Publish gate passed.'
 
-      # Pass the final rendered notes template to any decoupled-platform
-      # workflow dispatched below (starts from this exact body, rewrites
-      # only its platform sections once late assets attach).
-      - name: Upload rendered release notes for decoupled builds
-        uses: actions/upload-artifact@v7
-        with:
-          name: release-notes
-          path: .release-notes.md
-          overwrite: true
-
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.PAT_TOKEN || github.token }}
@@ -302,26 +293,4 @@ jobs:
               --title "__DISPLAY_NAME__ $tag" `
               --notes-file .release-notes.md
             if ($LASTEXITCODE -ne 0) { throw "release create failed for $tag" }
-          }
-
-      # REPLACE (decoupled-runner platforms only — e.g. macOS today):
-      # dispatch the standalone per-platform build workflow AFTER the
-      # release above is published. It attaches late assets, updates
-      # the notes, and classifies capacity vs genuine failures itself.
-      # Delete this step when no platform is decoupled.
-      - name: Trigger decoupled platform build
-        env:
-          GH_TOKEN: ${{ secrets.PAT_TOKEN || github.token }}
-        shell: pwsh
-        run: |
-          $tag = if ('${{ github.event_name }}' -eq 'workflow_dispatch') {
-            '${{ inputs.tag }}'
-          } else {
-            '${{ github.ref_name }}'
-          }
-          # Non-fatal: the release is already live; a dispatch failure
-          # only warns (re-dispatch manually for the tag).
-          gh workflow run macos-build.yml -f tag=$tag -f release_run_id=${{ github.run_id }}
-          if ($LASTEXITCODE -ne 0) {
-            Write-Warning "could not dispatch macos-build.yml for $tag — re-dispatch manually: gh workflow run macos-build.yml -f tag=$tag"
           }
