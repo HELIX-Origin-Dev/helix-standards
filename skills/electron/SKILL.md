@@ -771,23 +771,27 @@ portable signed exe** by a C# launcher stub.
   sync from `.github/labels.yml`, issue templates, PR template, `CODEOWNERS`,
   dependabot (npm + actions variants) with auto-merge for patch/minor,
   stale hygiene, triage auto-assign, CodeQL (build-mode none), announce-to-hub
-  (purpose-thread dispatch), cleanup-runs. Triggers use `pull_request`
+  (purpose-thread dispatch); run cleanup is lab-owned (the helix-test-lab
+  daily superseded-only sweep in `scripts/cleanup-runs.mjs`), not per-repo.
+  Triggers use `pull_request`
   (not `pull_request_target`, which GitHub blocks in public repos), with
   fork-PR job guards.
-- **Release workflow (org standard, notes-only):** tag-triggered
-  (`v*`, plus `workflow_dispatch` with a `tag` input). The release
-  workflow creates the release and presets packaging slots; it builds
-  and packages NOTHING and never searches CI artifacts. Assets are
-  built by ONE standalone packaging workflow per app
-  (`packaging-build.yml`, canonical copy:
-  `helix-standards/templates/release/packaging-build.yml`): daily
-  schedule (05:17 UTC) plus manual dispatch with an explicit tag
-  (empty = latest release); a check job emits matrix legs only for
-  missing assets, each leg waits at its pool smart-queue gate if needed, builds on
-  its native runner (packagers refuse cross-packaging), and a single
-  serialized attach job attaches whatever built, recomputes
-  `SHA256SUMS.txt`, fills each platform's slot, and opens per-platform
-  `[release]` issues for genuine leg failures. Windows signing from
+- **Release workflow (org standard, publish-first):** tag-triggered
+  (`v*`, plus `workflow_dispatch` with a `tag` input). The publish job
+  creates the release (notes-only create, preset packaging slots) and
+  builds/packages NOTHING, never searching CI artifacts. Then the same
+  workflow's per-platform packaging jobs build on native runners
+  (packagers refuse cross-packaging) — a check job emits legs only for
+  missing assets, each leg waits at its pool smart-queue gate if
+  needed — and attach that platform's assets AS SOON AS it finishes
+  (serialized windows → linux → macos attaches, `SHA256SUMS.txt`
+  recomputed over all release assets, only its own slots filled); one
+  report job opens ONE `[release]` issue per run for genuine leg
+  failures. `release-scan.yml` (canonical copy:
+  `helix-standards/templates/release/release-scan.yml`) is the
+  schedule-only daily backup (05:17 UTC, no manual trigger): it checks
+  the latest release, builds only missing assets, attaches them, and
+  fills their slots. Windows signing from
   **org secrets** (`WINDOWS_CERTIFICATE`, `WINDOWS_CERTIFICATE_PASSWORD`,
   `WINDOWS_CODESIGN_CERT_THUMBPRINT` — visibility `ALL`) happens inside
   the Windows matrix legs, decoded to runner temp and deleted in an
@@ -813,25 +817,25 @@ portable signed exe** by a C# launcher stub.
   attachments (`gh release create` without `--draft` and without asset
   arguments; main notes carry no asset-specific information beyond
   pre-appended packaging slots).
-- **Standalone packaging workflow (pool-impairment isolation):** when a
+- **Publish-first packaging (pool-impairment isolation):** when a
   runner pool has failed-start/capacity trouble — currently hosted
   macOS (queue-and-cancel with zero steps; the Intel pool is scarcest) —
   packaging must not couple platforms to each other or to the release:
-  the single `packaging-build.yml` workflow's per-platform matrix jobs
-  carry identical gates/logic adapted per leg (fail-fast off, per-pool
-  smart-queue gates, serialized attach, per-platform genuine-failure
-  issues), so an impaired pool delays only its own slot. Decoupling is
-  the standing fix for any impaired pool until it fully recovers.
-  Packaging builds are **scheduled into non-overlapping slots**
-  (smart-queue gates per pool, detection-first, assigned in app
-  priority order LZ > NH Reader > R34V Player > next app built —
-  macOS 0/25/50m, Windows 75/100/125m, Linux 150/175/200m) so
-  simultaneous runs never queue-compete for the same pool. The daily
-  schedule drives the check (binds to the latest release, skips
-  present assets); manual dispatch specifies the target tag
-  explicitly. This daily-check standalone pattern (schedule + manual
-  dispatch, skip-if-present, attach-only, pre-appended slot-fill
-  notes) is the org design for packaging runners generally.
+  the combined release workflow's per-platform jobs carry identical
+  gates/logic adapted per leg (fail-fast off, per-pool smart-queue
+  gates, serialized attach, one genuine-failure report per run), so an
+  impaired pool delays only its own slot; the schedule-only daily
+  `release-scan.yml` backup recovers whatever a cancelled run missed.
+  Decoupling is the standing fix for any impaired pool until it fully
+  recovers. Packaging builds are **smart-queued per pool**
+  (detection-first gates, priority LZ > NH Reader > R34V Player > next
+  app built — no fixed stagger sleeps anywhere) so simultaneous runs
+  never queue-compete for the same pool. Manual republish goes through
+  `release.yml` dispatch with an explicit tag; the scan binds to the
+  latest release and skips present assets. This publish-first +
+  daily-scan pattern (skip-if-present, attach-only backup,
+  pre-appended slot-fill notes) is the org design for packaging
+  runners generally.
 - **Pages workflow:** push to `main` touching `portal/**` (or manual
   dispatch) → zero-build assemble → deploy. Note: force-pushes may not
   trigger path-filtered runs — dispatch manually when in doubt.
@@ -844,7 +848,8 @@ portable signed exe** by a C# launcher stub.
   path-scoped to the files those lanes read (app source, scripts,
   dependency + TS/Vite/ESLint config, the workflow itself, `hub.json`)
    so docs-only changes don't pay a multi-OS gate. Packaging proof
-   belongs to the standalone `packaging-build.yml` workflow; local/VM
+   belongs to the combined `release.yml` packaging jobs (daily
+   `release-scan.yml` backup); local/VM
    packaging runs cover pre-release checks. There is
   deliberately **no per-repo test suite** (the retired `tests/` +
   vitest suites are not migrated); `scripts/` and workflows must never
