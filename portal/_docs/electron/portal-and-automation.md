@@ -48,14 +48,13 @@ weight: 6
   builds/packages NOTHING, never searching CI artifacts. Then the same
   workflow's per-platform packaging jobs build on native runners
   (packagers refuse cross-packaging) — a check job emits legs only for
-  missing assets, each leg waits at its pool smart-queue gate if
-  needed — and attach that platform's assets AS SOON AS it finishes
+  missing assets, and attach that platform's assets AS SOON AS it finishes
   (parallel per-platform attaches — no platform waits on another platform's builds or attaches — `SHA256SUMS.txt`
   recomputed over all release assets, only its own slots filled); one
   report job opens ONE `[release]` issue per run for genuine leg
   failures. `release-scan.yml` (canonical copy:
   `helix-standards/templates/release/release-scan.yml`) is the
-  schedule-only daily backup (05:17 UTC, no manual trigger): it checks
+  schedule-only hourly backup (at :17 UTC, no manual trigger): it checks
   the latest release, builds only missing assets, attaches them, and
   fills their slots. Windows signing from
   **org secrets** (`WINDOWS_CERTIFICATE`, `WINDOWS_CERTIFICATE_PASSWORD`,
@@ -88,15 +87,15 @@ weight: 6
   macOS (queue-and-cancel with zero steps; the Intel pool is scarcest) —
   packaging must not couple platforms to each other or to the release:
   the combined release workflow's per-platform jobs carry identical
-  gates/logic adapted per leg (fail-fast off, per-pool smart-queue
-  gates, attach-as-built per platform with a final report-job SHA/notes sweep, one genuine-failure report per run), so an
-  impaired pool delays only its own slot; the schedule-only daily
+  gates/logic adapted per leg (fail-fast off, attach-as-built per platform with a final report-job SHA/notes sweep, one genuine-failure report per run), so an
+  impaired pool delays only its own slot; the schedule-only hourly
   `release-scan.yml` backup recovers whatever a cancelled run missed.
   Decoupling is the standing fix for any impaired pool until it fully
-  recovers. Packaging builds are **smart-queued per pool**
-  (detection-first gates, priority LZ > NH Reader > R34V Player > next
-  app built — no fixed stagger sleeps anywhere) so simultaneous runs
-  never queue-compete for the same pool. Manual republish goes through
+  recovers. Packaging builds use **no queue gates and no priority order** —
+  platforms and apps build in parallel (no fixed stagger sleeps
+  anywhere); if a scarce pool capacity-fails a leg, its slot is noted
+  as a manual build and the next hourly scan retries it, so the daily
+  backup (not staging) addresses pool scarcity. Manual republish goes through
   `release.yml` dispatch with an explicit tag; the scan binds to the
   latest release and skips present assets. This publish-first +
   daily-scan pattern (skip-if-present, attach-only backup,

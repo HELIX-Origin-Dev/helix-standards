@@ -18,12 +18,12 @@
 # - ELECTRON/MULTI-OS STANDARD: the release workflow PUBLISHES FIRST
 #   (notes-only create + preset slots), then its own per-platform
 #   packaging jobs (build-windows/linux/macos, parallel per-platform
-#   attaches as each platform finishes — no cross-platform waiting,
-#   smart-queue gates) attach each platform's assets as that platform
+#   attaches as each platform finishes — no cross-platform waiting
+#   and no queue gates/priority order) attach each platform's assets as that platform
 #   finishes. Delete probe/package/asset publishing from the publish
 #   step of Electron-style adaptations of this template.
 # - RELEASE SCAN BACKUP: templates/release/release-scan.yml alongside
-#   this template is the schedule-only daily backup: it checks the
+#   this template is the schedule-only hourly backup: it checks the
 #   latest release, skips when the asset exists, otherwise builds
 #   and attaches it. Main release notes carry NO asset-specific
 #   information, but pre-append one comment-marked slot per packaging
