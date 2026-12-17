@@ -29,7 +29,10 @@
 #   post-publish notes update: preset marked blocks in the main notes,
 #   fill-only replacement by the owning workflow, abort untouched on
 #   malformed slots — no fallbacks. Create dedicated standalone
-#   workflows as needed to fill slots well (one slot per owner).
+#   workflows as needed to fill slots well (one slot per owner; a
+#   slot matrix in one standalone workflow is fine where it fits,
+#   but packaging runners stay standalone per platform for pool
+#   isolation).
 #   Capacity skips stay noted,
 #   genuine failures open
 #   `[release] …` issues. Keep the decoupling until the pool recovers;
