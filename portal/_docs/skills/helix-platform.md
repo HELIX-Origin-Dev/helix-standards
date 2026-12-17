@@ -38,6 +38,7 @@ Every repository ships a complete `.github/branding/` kit plus a root `.github/s
 - **Modular tests (PowerShell repos):** thin runner + `_harness.ps1` + per-area `*.Tests.ps1` suites with `-Filter` targeted runs (starters in `templates/tests/`); no monolithic test scripts; green on PS 5.1 + 7.
 - **Root files:** `README.md`, MIT `LICENSE`, `CHANGELOG.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.gitignore`, and `VERSION` everywhere; portal/branding sets on project sites (mdBook retired — no `book.toml`/`docs/`). Hub and org-profile repos are explicitly excluded from the portal/docs set. `.gitignore` must always cover local agent artifacts (`/.opencode/`, `AGENTS.md`, `HANDOFF.md`, `CLAUDE.md`, `/.cursor/`, `/.continue/`) — never tracked, untrack on sight.
 - **Agent integrations & TUI:** distribution templates for all major agents (Antigravity installers, universal `AGENTS.md`, Claude Code, Copilot, Cursor) in `templates/agents/`, plus a cross-platform two-pane TUI (`tools/Start-HelixStandardsTui.ps1`, `.cmd`/`.sh` launchers) browsing rules/skills/agents/templates/docs on Windows, Linux, and macOS.
+- **Modern-XP palette (Electron):** locked sunken-bevel/flat-plastic system on a solid darker content ground — bevels, gloss blends, radii (4px keys / 12px panels), red close keys, Tahoma + Trebuchet type. Canonical values in `ELECTRON-STANDARDS.md` §6–§7; apply at 100% element coverage in apps and installers.
 
 ## Org Hub & Profile Synchronization
 

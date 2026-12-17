@@ -32,6 +32,14 @@ Use when creating, configuring, or auditing GitHub Pages, portal docs sites, or 
 ## Repo topics (mandatory for every repo)
 - Apply GitHub topics at repo creation and keep them current (verify: `gh api repos/<owner>/<repo>/topics` with the mercy-preview header). Required: `helix-origin` on every repo, plus **exactly one primary `helix-cat-*` topic** from the canonical category set at `health.helix-origin.club/tags` (Portal, Windows Tools, Plugins, Node Tools, Apps) — consult `/tags` before assigning, and keep the repo's `.github/hub.json` `category` matching the mapped category; plus factual stack/domain topics. Max 20 topics, lowercase kebab-case. Empty/stale topics break health categorization and hub cards — treat topic application as part of repo creation/rename/stack-change, not an afterthought. **Name references by display name:** prose, link text, and headings use each project's `hub.json` `display_name` (LZ Launcher, NH Reader, R34V Player, Windows Utility Manager, Windows CFA Manager, Windows MKLink TUI, HELIX Standards, HELIX Test Lab, XPlat Lab, HELIX Origin Portal) — repo slugs appear only in URLs, paths, and machine keys.
 
+## Modern-XP palette (Electron apps + installers)
+Locked org visual system — canonical values in `ELECTRON-STANDARDS.md` §6–§7; this is the summary every agent must apply:
+- **Ground:** solid, darkest content background (`--color-bg`). Everything else sits on it in **sunken bevels** (top groove + bottom catch-light inset shadows) so elements pop from the dark content while sharing its color family. No bubbled/raised keys: no drop shadows on buttons, no press translation, 4px key/input radii, 12px panel radii.
+- **Blend:** flat-plastic gloss (white `.12`→`.03`→black `.08` over the top 45%) only as hover lightening and over filled accents (progress, badges, primary keys); primary body = accent-hover → accent → accent-deep gradient. Panels = `bg-raised → surface` gradient + strong border + sunken bevel.
+- **Bars** keep the original installer renditions (2-stop gradients + bar-edge inset lines). Caption/dock keys are sunken; **close is red at rest** (accent gradient). Dock glyphs: soft-filled Lucide (fill opacity .18 rest / .38 active).
+- **Type:** Tahoma UI/body (Segoe UI/system-ui fallbacks), Trebuchet MS display/headings/brand.
+- Coverage is all-or-nothing: any element left flat breaks the design — audit every button, panel, input, progress, chip, badge and caption when changing styles.
+
 ## Repo automation suite (mandatory, every repo)
 Canonical files live in `templates/automation/` — copy and adapt per repo type (npm variant of `dependabot.yml` only where `package.json` exists; CodeQL only where JS/TS exists):
 - `.github/labeler.yml` + `workflows/labeler.yml` — path-based PR labels on the plain `pull_request` trigger (never `pull_request_target`: blocked by default in public repos since Dec 2026 → `startup_failure`); same-repo job guard so fork PRs skip cleanly.
