@@ -13,6 +13,9 @@ The `helix-platform` skill codifies deployment, domain routing, portal docs site
 - **Actions-Only Deployment:** Every Pages site deploys via `actions/configure-pages` + `upload-pages-artifact` + `deploy-pages` (`build_type: "workflow"`), with HTTPS enforcement (`https_enforced: true`).
 - **Wildcard Routing:** `*.helix-origin.club` automatically routes `<repo>.helix-origin.club` (and `www.helix-origin.club` for `HELIX-Origin-Dev.github.io`), requiring no per-repo DNS records beyond aligning `portal/CNAME`, `portal.domain` in `portal/_config.yml`, and the repository homepage URL.
 - **Static Health Endpoint:** Generating `_site/health` in the Pages workflow allows Cloudflare edge health checks (`health.helix-origin.club`) to verify every project documentation domain uniformly.
+- **Health Worker API, MCP & LLMs Discovery:** AI tools and operators consult `https://health.helix-origin.club/openapi.json` (authoritative OpenAPI spec for all Cloudflare health worker endpoints and configurations), `https://health.helix-origin.club/mcp` (MCP server), and `https://health.helix-origin.club/llms.txt` (Markdown render of the health worker LLM endpoints).
+- **Cloudflare DNS Reconciliation:** The DNS reconcile Worker creates explicit DNS-only (`proxied: false`, `ttl: 1`) `CNAME` records (`<repo>.helix-origin.club → helix-origin-dev.github.io`) for non-wildcard portal visibility using a token scoped strictly to `Zone:DNS:Edit` on `helix-origin.club` and strict hostname validation (`/^[a-z0-9-]+\.helix-origin\.club$/`).
+- **Cloudflare Zone Security Baseline:** Enforce `ssl = strict` (Full Strict), `min_tls_version = 1.2` (`tls_1_3 = on`), `always_use_https = on`, HSTS enabled (`max_age >= 15552000`, `nosniff = true`), `waf = on` (Managed Rules), and `0rtt = off`.
 
 ## Canonical Obsidian Portal Layout
 

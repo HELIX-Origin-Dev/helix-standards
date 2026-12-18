@@ -13,3 +13,7 @@ Tracking planned improvements for the **HELIX Standards** Antigravity plugin and
 - **v0.1.0 / Initial Tagged Plugin Release:** Publish tagged archive assets alongside 1-line `git clone` and installer flows.
 - **Additional Domain & Ops Skills:** Add dedicated quick-reference workflows for Cloudflare Worker subdomain/health endpoint management once standardized across the organization.
 - **Extended Validator Checks:** Add YAML lint checks for workflow permissions/concurrency and automated link verification across `portal/_docs/` chapters.
+- **Standards Alignment Completed Locally (2026-12-18):**
+  - **Installer split extraction, Welcome prep progress & Electron runtime cache (Option 1):** updated `skills/electron/SKILL.md` §15 and `portal/_docs/electron/packaging-and-installer.md` (`embedded.zip` cached by Electron runtime stamp + standalone `app.asar` + background/on-demand `--extract-engine` for NSIS `engine.exe` with Welcome progress gating `Next`).
+  - **Portal table row/column wrapping fix:** aligned the shared Obsidian portal stylesheet (`portal/_sass/content.scss`) and `portal/scripts/build-pages.mjs` (`.prose-table-wrap`).
+  - **Release workflow failure-issue error posting & bounded autofix PR:** updated `.github/workflows/release.yml` to capture actual failed job/step error snippets and invoke bounded autofix PR attempts.

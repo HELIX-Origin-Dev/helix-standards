@@ -4,6 +4,18 @@ All notable changes to **HELIX Standards** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.2] - 2026-12-18
+
+### Changed
+
+- **Electron split installer docs:** updated `skills/electron/SKILL.md` §15 and `portal/_docs/electron/packaging-and-installer.md` for split installer resources (`embedded.zip` runtime cache, standalone `app.asar`, standalone `engine.exe`), Welcome-page engine-prep progress bar gating `Next`, and updated splash copy.
+- **Cloudflare security baseline & health API discovery:** documented DNS reconciliation (`Zone:DNS:Edit`, strict hostname allowlist), hardened zone TLS/HSTS/WAF baseline, and health worker discovery URLs (`https://health.helix-origin.club/openapi.json`, `/mcp`, `/llms.txt`) in `rules/helix-standards.md`, `skills/helix-platform/SKILL.md`, and `portal/_docs/skills/helix-platform.md`.
+- **Workflow & portal alignment:** synced release failure-issue/autofix workflow wiring (`.github/workflows/release.yml`) and portal table wrapping (`portal/_sass/content.scss`, `portal/scripts/build-pages.mjs`), plus updated `ROADMAP.md`.
+
+### Fixed
+
+- **Validator local-only hygiene:** `scripts/validate.mjs` now skips local-only/gitignored files during content/path checks and flags local-only paths only if tracked in Git (outside `templates/`).
+
 ## [0.3.1] - 2026-12-18
 
 ### Changed

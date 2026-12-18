@@ -61,6 +61,7 @@ trigger: always_on
 ## HELIX / Pages / portal (only when relevant)
 - GitHub Pages: deploy via Actions (`build_type: "workflow"`), enforce HTTPS when provisioned; re-verify after create/migrate/rename.
 - `HELIX-Origin-Dev`: wildcard `*.helix-origin.club` routes `<repo>.helix-origin.club` (and `www.helix-origin.club` for the org portal). Keep `cname`/homepage aligned; no per-repo DNS CNAME instructions.
+- **Health worker API, MCP & LLMs discovery:** consult `https://health.helix-origin.club/openapi.json` (authoritative OpenAPI spec for all Cloudflare health worker endpoints and configurations), `https://health.helix-origin.club/mcp` (MCP endpoint), and `https://health.helix-origin.club/llms.txt` (Markdown render of the health worker LLM endpoints) — replaces ad-hoc endpoint probing.
 - Docs sites use the shared Obsidian **portal** theme (`portal/_config.yml` + `portal/_docs/` + `portal/scripts/build-pages.mjs`, zero-build assembler).
   1. **Portal layout:** docs sites use the shared zero-build portal (`portal/_config.yml` + `portal/_docs/` + `portal/scripts/build-pages.mjs`) — no other site generator or docs tree is used org-wide.
   2. **Electron releases:** publish-first combined workflow (`release.yml` creates the release + preset slots, then its per-platform packaging jobs build and attach assets as each platform finishes; hourly `release-scan.yml` backfills missing assets) per `skills/electron/SKILL.md` §17 (branch/PR CI is validation-only quality testing via the lab; x64 + arm64 legs; version-free asset filenames).

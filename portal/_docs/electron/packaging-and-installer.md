@@ -85,11 +85,20 @@ portable signed exe** by a C# launcher stub.
   shortcut/folder). Its generated uninstaller removes only the install dir,
   the app's own shortcuts, and uses non-recursive `RMDir "$SMPROGRAMS\${APP_PUBLISHER}"`
   so sibling publisher shortcuts stay intact.
-- **Single-file exe:** payload zip embedded as a resource in a `csc`-
-  compiled launcher (assembly version from `VERSION`); extracts to
-  `%TEMP%\HELIX-Origin\NH Reader Setup\<stamp>\` (stamp-cached — first
-  launch extracts ~280MB before any window), forwards all arguments
-  (incl. silent `/S`, `/DIR=`), propagates exit codes.
+- **Single-file exe (split extraction + runtime cache):** a `csc`-compiled
+  launcher (`src/installer/launcher/Launcher.cs`, assembly version from
+  `VERSION`) embeds split resources (`embedded.zip` Electron runtime keyed
+  by `runtimeStamp`, standalone `app.asar` installer UI keyed by `appStamp`,
+  `engine.exe` NSIS engine keyed by `engineStamp`, and `stamp.txt`). It
+  caches the Electron runtime under `%LOCALAPPDATA%\HELIX-Origin\<App>
+  Setup\runtime-<runtimeStamp>\` (showing a minimal splash only when the
+  runtime archive actually needs extracting — reused across releases on
+  the same Electron version), refreshes the tiny `app.asar` in place,
+  launches the Setup window immediately, and unpacks `engine.exe` via
+  `--extract-engine` into `engines/<engineStamp>/` while the Welcome page
+  displays a preparing-installation progress bar (gating `Next` until
+  ready; silent `/S` waits automatically). Forwards all arguments (incl.
+  silent `/S`, `/DIR=`) and propagates exit codes.
 - **Build** (`scripts/build/installer.mjs`): guarded to run only after
   packaging and refuses stale payloads (app sources newer than
   `app.asar` → fail). Signs engine before embedding and final exe after

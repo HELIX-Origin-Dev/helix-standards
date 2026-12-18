@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -144,31 +145,110 @@ const HARDCODED_PATH_PATTERNS = [
 ];
 const TEXT_EXTS = new Set(['.md', '.json', '.ps1', '.bat', '.sh', '.yml', '.yaml', '.mjs']);
 
-function walkTextFiles(dir) {
+const LOCAL_ONLY_DIRS = new Set([
+  '.git',
+  'node_modules',
+  '_site',
+  'research',
+  'logs',
+  'release',
+  '.opencode',
+  '.cursor',
+  '.continue',
+  '.cache',
+  'tmp',
+  '.tmp',
+]);
+const LOCAL_ONLY_BASENAMES = new Set(['HANDOFF.md', 'AGENTS.md', 'CLAUDE.md']);
+
+function isLocalOnlyFile(base) {
+  if (LOCAL_ONLY_BASENAMES.has(base)) return true;
+  if (/^\.env(?:\..+)?$/i.test(base) && base.toLowerCase() !== '.env.example') return true;
+  if (/\.local\.[^.]+$/i.test(base) || /\.log$/i.test(base)) return true;
+  return false;
+}
+
+function collectTextCandidates(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === '_site') continue;
-    const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      walkTextFiles(full);
+      if (LOCAL_ONLY_DIRS.has(entry.name)) continue;
+      collectTextCandidates(path.join(dir, entry.name), out);
     } else if (entry.isFile() && TEXT_EXTS.has(path.extname(entry.name).toLowerCase())) {
+      if (isLocalOnlyFile(entry.name)) continue;
+      const full = path.join(dir, entry.name);
       const rel = path.relative(REPO_ROOT, full).replace(/\\/g, '/');
       if (rel === 'scripts/validate.mjs') continue;
       // Vendored third-party bundles (Obsidian engine) are not authored
       // content — path-hygiene patterns false-positive on minified code.
       if (rel.startsWith('portal/assets/js/vendor/') || rel.startsWith('portal/scripts/vendor/')) continue;
-      const lines = fs.readFileSync(full, 'utf8').split(/\r?\n/);
-      lines.forEach((line, idx) => {
-        for (const check of HARDCODED_PATH_PATTERNS) {
-          if (check.regex.test(line)) {
-            errors.push(`${check.label} found in ${rel}:${idx + 1} -> ${line.trim()}`);
-          }
-        }
-      });
+      out.push(rel);
     }
   }
+  return out;
 }
 
-walkTextFiles(REPO_ROOT);
+function gitIgnoredPaths(candidates) {
+  const ignored = new Set();
+  if (candidates.length === 0) return ignored;
+  try {
+    const res = spawnSync('git', ['-C', REPO_ROOT, 'check-ignore', '--stdin'], {
+      input: candidates.join('\n'),
+      encoding: 'utf8',
+      maxBuffer: 16 * 1024 * 1024,
+      windowsHide: true,
+    });
+    if (res.status === 0 || res.status === 1) {
+      for (const line of String(res.stdout ?? '').split(/\r?\n/).filter(Boolean)) {
+        ignored.add(line.replace(/\\/g, '/'));
+      }
+    }
+  } catch {
+    // Not a git working tree or git unavailable — rely on explicit local-only sets above.
+  }
+  return ignored;
+}
+
+const candidates = collectTextCandidates(REPO_ROOT);
+const ignored = gitIgnoredPaths(candidates);
+for (const rel of candidates) {
+  if (ignored.has(rel)) continue;
+  const full = path.join(REPO_ROOT, rel);
+  const lines = fs.readFileSync(full, 'utf8').split(/\r?\n/);
+  lines.forEach((line, idx) => {
+    for (const check of HARDCODED_PATH_PATTERNS) {
+      if (check.regex.test(line)) {
+        errors.push(`${check.label} found in ${rel}:${idx + 1} -> ${line.trim()}`);
+      }
+    }
+  });
+}
+
+// Local-only files are never content-validated locally — the only validation
+// applied to them is ensuring none are tracked in Git (pushed to remote).
+function checkTrackedLocalOnlyFiles() {
+  const TRACKED_LOCAL_ONLY_PREFIXES = ['research/', '.opencode/', '.cursor/', '.continue/', 'logs/', 'release/'];
+  try {
+    const res = spawnSync('git', ['-C', REPO_ROOT, 'ls-files'], {
+      encoding: 'utf8',
+      maxBuffer: 16 * 1024 * 1024,
+      windowsHide: true,
+    });
+    if (res.status !== 0) return;
+    for (const raw of String(res.stdout ?? '').split(/\r?\n/).filter(Boolean)) {
+      const rel = raw.replace(/\\/g, '/');
+      if (rel.startsWith('templates/')) continue;
+      if (
+        isLocalOnlyFile(path.basename(rel)) ||
+        TRACKED_LOCAL_ONLY_PREFIXES.some((prefix) => rel.startsWith(prefix))
+      ) {
+        errors.push(`Local-only file is tracked in Git and must not be pushed to remote: ${rel} (untrack with git rm --cached)`);
+      }
+    }
+  } catch {
+    // Git unavailable — nothing to check for tracked files.
+  }
+}
+checkTrackedLocalOnlyFiles();
 
 // 6. Stale release/packaging model phrases must never survive in authored
 // standards surfaces (rules/skills/templates describe shipped reality).
