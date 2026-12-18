@@ -60,9 +60,13 @@ Copy the matching distribution template from `templates/agents/` in this repo in
 To browse everything interactively — rules, skills, agent integrations, templates, and docs — run the cross-platform TUI (PowerShell 7+ on Windows, Linux, and macOS):
 
 ```bash
-pwsh -File tools/Start-HelixStandardsTui.ps1          # or tools/Start-HelixStandardsTui.sh
-pwsh -File tools/Start-HelixStandardsTui.ps1 -List    # headless catalog
+pwsh -File tools/app.ps1          # or tools/Start-HelixStandardsTui.sh
+pwsh -File tools/app.ps1 -List    # headless catalog
 ```
+
+![HELIX Standards TUI — three-pane catalog browser](/assets/img/tui-preview.png)
+
+See [The Standards TUI](/getting-started/tui/) for the full layout and keybindings.
 
 ## Configurable Path Options
 

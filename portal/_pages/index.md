@@ -26,6 +26,7 @@ Welcome to the documentation for **HELIX Standards**, **HELIX Origin's own inter
   <a href="https://github.com/HELIX-Origin-Dev/helix-standards/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=plastic&amp;labelColor=090b12" alt="License: MIT" height="22" /></a>
 </p>
 
+![HELIX Standards TUI — three-pane catalog browser](/assets/img/tui-preview.png)
 ## Architecture & Discovery
 
 Antigravity discovers the plugin automatically once cloned or installed under the global plugins directory (`~/.gemini/config/plugins/helix-standards` or your configured `ANTIGRAVITY_PLUGINS_DIR`):

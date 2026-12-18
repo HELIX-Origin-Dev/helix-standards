@@ -16,6 +16,7 @@
 - **Documentation:** [helix-standards.helix-origin.club](https://helix-standards.helix-origin.club/)
 - **HELIX Origin Portal:** [www.helix-origin.club](https://www.helix-origin.club/)
 
+![HELIX Standards TUI — three-pane catalog browser](portal/assets/img/tui-preview.png)
 ## Quick Install
 
 > The options below install the Antigravity plugin layout. For other agents (OpenCode, Claude Code, Codex, Cursor, Copilot), copy the matching template from [`templates/agents/`](templates/agents/README.md) instead — see [Agent Integrations & TUI Browser](#agent-integrations--tui-browser) below.
