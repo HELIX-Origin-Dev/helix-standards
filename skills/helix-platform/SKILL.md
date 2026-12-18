@@ -16,8 +16,8 @@ Use when creating, configuring, or auditing GitHub Pages, portal docs sites, or 
 - Project sites: Pages `cname` = `<repo>.helix-origin.club`, repo homepage `https://<repo>.helix-origin.club/`, keep `portal/CNAME`/`portal/_config.yml` aligned.
 - Org portal (`HELIX-Origin-Dev.github.io`): `www.helix-origin.club`.
 
-## Portal docs sites (mdBook retired)
-- Shared Obsidian-theme portal: `portal/_config.yml` (single per-site config source) + `portal/_docs/` collection (front-matter items: title/description/slug/category/weight) + `portal/_pages/` + `portal/_layouts`/`_includes`/`_sass`/`assets` + `portal/scripts/build-pages.mjs` (zero-install assembler; js-yaml/marked vendored; copies CNAME, config, assets, data into `_site/`). **mdBook is retired org-wide** — no `book.toml`, no `docs/` set; if older guidance mentions them, the portal layout wins.
+## Portal docs sites
+- Shared Obsidian-theme portal: `portal/_config.yml` (single per-site config source) + `portal/_docs/` collection (front-matter items: title/description/slug/category/weight) + `portal/_pages/` + `portal/_layouts`/`_includes`/`_sass`/`assets` + `portal/scripts/build-pages.mjs` (zero-install assembler; js-yaml/marked vendored; copies CNAME, config, assets, data into `_site/`).
 - Required tracked files on a project site: `portal/_config.yml`, `portal/CNAME`, `portal/_docs/**`, `portal/scripts/build-pages.mjs` (theme copy), `.github/workflows/pages.yml`. `portal/_site/` and `portal/data/*.json` are gitignored build output.
 - Pages workflow: push to `main` touching `portal/**` (or manual dispatch) → zero-build assemble → deploy; generates the `_site/health` endpoint. Force-pushes may not trigger path-filtered runs — dispatch manually when in doubt.
 - README Badges: Use standardized HTML `<p><a href="..."><img src="https://img.shields.io/..." alt="..." height="22" /></a></p>` with `style=plastic&labelColor=090b12` and `#38bdf8` / `#818cf8` / `#f43f5e` palette accents (dynamic workflow colors for `CI` & `Docs`).

@@ -78,7 +78,7 @@ Both installers avoid hardcoded machine paths and honor environment variables an
 |---|---|---|
 | Rule (`always_on`) | [helix-standards](rules/helix-standards.md) | Execution anti-loop discipline, per-OS security compliance, Git/GitHub CLI + branch-lifecycle rules, secret/agent-artifact hygiene, repo topics/root-files/automation standards, and HELIX branding |
 | Skill | [git-gh-ops](skills/git-gh-ops/SKILL.md) | Cross-shell Git/GitHub CLI invocation, `.gitignore` hygiene, mutation approval protocol, verified `gh` JSON fields, and release publishing |
-| Skill | [helix-platform](skills/helix-platform/SKILL.md) | GitHub Pages Actions deployments, `*.helix-origin.club` subdomains, portal docs sites (mdBook retired), and org hub/profile sync (hub.json-authoritative catalog, `helix-cat-*` topics) |
+| Skill | [helix-platform](skills/helix-platform/SKILL.md) | GitHub Pages Actions deployments, `*.helix-origin.club` subdomains, portal docs sites, and org hub/profile sync (hub.json-authoritative catalog, `helix-cat-*` topics) |
 | Skill | [release](skills/release/SKILL.md) | Semantic release preparation guardrails |
 | Skill | [release-notes](skills/release-notes/SKILL.md) | SemVer proposal & structured emoji release notes generation |
 | Skill | [research](skills/research/SKILL.md) | Opt-in online research with local research log template |
@@ -91,12 +91,12 @@ Standards ship for all major agents — Antigravity (plugin installers above), O
 Browse everything interactively with the cross-platform TUI (PowerShell 7+ on Windows, Linux, and macOS; Windows PowerShell 5.1 also works):
 
 ```powershell
-pwsh -File tools/Start-HelixStandardsTui.ps1            # Windows: tools\Start-HelixStandardsTui.cmd
-pwsh -File tools/Start-HelixStandardsTui.ps1 -List      # headless catalog
-pwsh -File tools/Start-HelixStandardsTui.ps1 -List -Json -Category agents
+pwsh -File tools/app.ps1            # Windows: tools\app.cmd
+pwsh -File tools/app.ps1 -List      # headless catalog
+pwsh -File tools/app.ps1 -List -Json -Category agents
 ```
 
-Linux/macOS launcher: `tools/Start-HelixStandardsTui.sh` (requires `pwsh` on PATH).
+Linux/macOS launcher: `tools/app.sh` (requires `pwsh` on PATH).
 
 ## Project Structure
 
@@ -109,7 +109,7 @@ helix-standards/
 │   ├── agents/                  # Per-agent distribution templates (AGENTS.md, CLAUDE.md, Copilot, Cursor)
 │   ├── automation/              # Repo automation suite templates (labeler, stale, triage, Dependabot, CodeQL)
 │   └── tests/                   # Modular PowerShell test harness/runner starters
-├── tools/                       # Cross-platform standards TUI (Start-HelixStandardsTui.ps1/.cmd/.sh)
+├── tools/                       # Cross-platform standards TUI (app.ps1/.cmd/.sh)
 ├── scripts/                     # validate.mjs + cross-OS installers (install.ps1/.bat/.sh)
 └── portal/                       # Obsidian-theme documentation site (source in portal/_docs/)
 ```

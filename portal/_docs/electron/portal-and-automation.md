@@ -1,6 +1,6 @@
 ---
 title: "Electron Standards — Portal, Automation & Releases"
-description: "Electron standards: portal docs sites, GitHub automation, notes-only releases, and standalone packaging runners (§17)."
+description: "Electron standards: portal docs sites, GitHub automation, publish-first releases with in-workflow per-platform packaging (§17)."
 slug: "electron/portal-and-automation"
 category: "Electron Standards"
 weight: 6
@@ -10,7 +10,7 @@ weight: 6
 - Obsidian-theme portal: `portal/_config.yml` + `_docs/{user,developer}` +
   `_pages` + `_layouts`/`_sass`/`assets` + `portal/scripts/build-pages.mjs`
   (zero-install assembler; js-yaml/marked vendored; copies CNAME, config,
-  assets, data into `_site/`). `mdBook` is retired org-wide.
+  assets, data into `_site/`).
 - `portal/_site/` and `portal/data/*.json` are gitignored build output.
 - Every branding image in any Markdown file is theme-aware (`<picture>`);
   portal banner markup survives the build verbatim.

@@ -60,7 +60,7 @@ Copy the matching distribution template from `templates/agents/` in this repo in
 To browse everything interactively — rules, skills, agent integrations, templates, and docs — run the cross-platform TUI (PowerShell 7+ on Windows, Linux, and macOS):
 
 ```bash
-pwsh -File tools/app.ps1          # or tools/Start-HelixStandardsTui.sh
+pwsh -File tools/app.ps1          # or tools/app.sh
 pwsh -File tools/app.ps1 -List    # headless catalog
 ```
 

@@ -20,4 +20,4 @@ Verify after installing: ask the agent a standards question (e.g.
 canonical rules rather than improvising.
 
 Browse these templates interactively with the cross-platform TUI:
-`tools/Start-HelixStandardsTui.ps1` → **Agent Integrations** category.
+`tools/app.ps1` → **Agent Integrations** category.

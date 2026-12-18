@@ -65,7 +65,7 @@ Do **not** guess `gh --json` field names. Run `gh <cmd> --json invalid` or consu
 - **`gh run view <run-id> -R <owner>/<repo>`**
   - Verify all matrix jobs succeeded (or inspect `--log-failed` / `--job=<id>` if a job failed).
 
-## 5. Release Tagging & Publishing Runbook (automatic, notes-only release + standalone packaging)
+## 5. Release Tagging & Publishing Runbook (automatic publish-first release + in-workflow packaging)
 
 Releases are **automatic, not draft** for the Electron apps: pushing the tag triggers `release.yml`, whose publish job renders the body from the tagged `CHANGELOG.md` section (asset-free, with pre-appended packaging slots) and creates the release **published + Latest** (the publish job itself builds nothing) — there is no draft/publish step and no separately maintained notes file. The same workflow's per-platform packaging jobs then attach assets as each platform finishes (parallel per-platform attaches, slot-fill, manual dispatch with explicit tag); `release-scan.yml` (schedule-only hourly) is the backup that builds any missing assets. The lab test suite never packages or consumes macOS runners (quality lanes only). Asset filenames carry no version number (x64 Setup name unchanged; arm64 Setup takes an `-arm64` suffix); the version lives in the tag + release title.
 

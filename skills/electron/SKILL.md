@@ -1,6 +1,6 @@
 ---
 name: electron
-description: HELIX Electron app standards — shell & Modern-XP design, packaging, installers, notes-only releases with standalone packaging runners, and verification (canonical detail behind rules/helix-standards.md Electron bullets)
+description: HELIX Electron app standards — shell & Modern-XP design, packaging, installers, publish-first releases with in-workflow per-platform packaging, and verification (canonical detail behind rules/helix-standards.md Electron bullets)
 ---
 
 Use when building, packaging, releasing, or auditing a HELIX Electron app (Windows/macOS/Linux desktop).
@@ -744,7 +744,7 @@ portable signed exe** by a C# launcher stub.
 - Obsidian-theme portal: `portal/_config.yml` + `_docs/{user,developer}` +
   `_pages` + `_layouts`/`_sass`/`assets` + `portal/scripts/build-pages.mjs`
   (zero-install assembler; js-yaml/marked vendored; copies CNAME, config,
-  assets, data into `_site/`). `mdBook` is retired org-wide.
+  assets, data into `_site/`).
 - `portal/_site/` and `portal/data/*.json` are gitignored build output.
 - Every branding image in any Markdown file is theme-aware (`<picture>`);
   portal banner markup survives the build verbatim.
