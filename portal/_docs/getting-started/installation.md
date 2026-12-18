@@ -66,7 +66,7 @@ pwsh -File tools/app.ps1 -List    # headless catalog
 
 ![HELIX Standards TUI — three-pane catalog browser](/assets/img/tui-preview.png)
 
-See [The Standards TUI](/getting-started/tui/) for the full layout and keybindings.
+See [The TUI](/getting-started/tui/) for the full layout and keybindings.
 
 ## Configurable Path Options
 

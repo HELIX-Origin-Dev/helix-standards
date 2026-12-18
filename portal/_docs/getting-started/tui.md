@@ -1,5 +1,5 @@
 ---
-title: "The Standards TUI"
+title: "The TUI"
 description: "The three-pane console browser for the HELIX Standards catalog — layout, keybindings, and headless modes."
 slug: "getting-started/tui"
 category: "Getting Started"
