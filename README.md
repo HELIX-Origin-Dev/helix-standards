@@ -11,7 +11,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=plastic&amp;labelColor=090b12" alt="License: MIT" height="22" /></a>
 </p>
 
-Official **HELIX Origin** standards bundle for all major coding agents (Antigravity, OpenCode, Claude Code, Codex, Cursor, Copilot) containing always-on global engineering rules, cross-OS security baselines, non-blocking UI/worker architecture standards, Git/GitHub CLI guardrails, repo automation templates, and operational skills — browsable via the cross-platform TUI in `tools/`.
+**HELIX Origin's own internal agent standards** bundle for the org's coding agents (Antigravity, OpenCode, Claude Code, Codex, Cursor, Copilot) containing always-on global engineering rules, cross-OS security baselines, non-blocking UI/worker architecture standards, Git/GitHub CLI guardrails, repo automation templates, and operational skills — browsable via the cross-platform TUI in `tools/`. These standards are written for HELIX Origin's own projects and workflows and are primarily for org-internal use; the repo remains public under MIT, but it is **excluded from the org hub catalog** (`"exclude": true` in `.github/hub.json`) by design.
 
 - **Documentation:** [helix-standards.helix-origin.club](https://helix-standards.helix-origin.club/)
 - **HELIX Origin Portal:** [www.helix-origin.club](https://www.helix-origin.club/)

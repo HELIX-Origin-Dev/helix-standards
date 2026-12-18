@@ -1,9 +1,9 @@
 {
-  "exclude": false,
+  "exclude": true,
   "display_name": "HELIX Standards",
   "abbreviation": "HS",
   "category": "Plugins",
-  "fallback_description": "Official HELIX Origin Antigravity plugin containing always-on engineering guardrails, per-OS security baselines, Git/GitHub CLI rules, and cross-OS installers.",
+  "fallback_description": "HELIX Origin's own internal agent standards bundle — always-on engineering guardrails, per-OS security baselines, Git/GitHub CLI rules, and cross-OS installers for the org's coding agents. Internal-only: excluded from the org hub catalog by design.",
   "featured": false,
   "docs_title": "HELIX Standards Docs",
   "docs_url": "https://helix-standards.helix-origin.club/",

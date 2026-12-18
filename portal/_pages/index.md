@@ -17,7 +17,7 @@ hero:
       url: https://github.com/HELIX-Origin-Dev/helix-standards
 ---
 
-Welcome to the documentation for **HELIX Standards**, the official **HELIX Origin** standards bundle for all major coding agents (Antigravity, OpenCode, Claude Code, Codex, Cursor, Copilot) providing always-on engineering guardrails, cross-OS security baselines, non-blocking UI/worker architecture rules, Git/GitHub CLI discipline, repo automation templates, and operational skills — browsable via the cross-platform standards TUI (`tools/Start-HelixStandardsTui.ps1`).
+Welcome to the documentation for **HELIX Standards**, **HELIX Origin's own internal agent standards** bundle for the org's coding agents (Antigravity, OpenCode, Claude Code, Codex, Cursor, Copilot) providing always-on engineering guardrails, cross-OS security baselines, non-blocking UI/worker architecture rules, Git/GitHub CLI discipline, repo automation templates, and operational skills — browsable via the cross-platform standards TUI (`tools/app.ps1`). These standards are written for HELIX Origin's own projects and workflows and are primarily for org-internal use; this site is the repo's own documentation surface and the project is **excluded from the org hub catalog** by design.
 
 <p class="hx-badges">
   <a href="https://github.com/HELIX-Origin-Dev/helix-standards/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/helix-standards/ci.yml?branch=main&amp;label=CI&amp;style=plastic&amp;labelColor=090b12" alt="CI" height="22" /></a>
