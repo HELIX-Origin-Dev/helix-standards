@@ -787,7 +787,7 @@ portable signed exe** by a C# launcher stub.
   recomputed over all release assets, only its own slots filled); one
   report job opens ONE `[release]` issue per run for genuine leg
   failures. `release-scan.yml` (canonical copy:
-  `helix-standards/templates/release/release-scan.yml`) is the
+  `helix-test-lab/templates/release/electron/release-scan.yml`) is the
   schedule-only hourly backup (at :17 UTC, no manual trigger): it checks
   the latest release, builds only missing assets, attaches them, and
   fills their slots. Windows signing from
