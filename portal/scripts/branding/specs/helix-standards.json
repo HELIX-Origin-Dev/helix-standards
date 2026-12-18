@@ -10,6 +10,7 @@
     "HELIX",
     "Standards"
   ],
+  "titleOneLine": true,
   "tagline": "Engineering Rules, Security Baselines & Release Skills",
   "socialLines": [
     "Always-on engineering rules,",

@@ -31,6 +31,7 @@ Every repository ships a complete `.github/branding/` kit plus a root `.github/s
 - **Banners (`.github/branding/banners/`):** `1280x320` README header, `1500x500` X/Twitter, `1600x400`, `1920x480`, and `2560x640`.
 - **Social Cards & Avatars (`.github/branding/social/`):** `1280x640` GitHub social preview, `1200x630` OpenGraph card, `1200x675` X/Twitter card, and `400x400` / `512x512` avatars (incorporating real app screenshots for desktop/GUI projects when available).
 - **Wiring:** Embed the README banner in `README.md` and copy generated icons into `build/icons/`, `assets/logo.png`, and `portal/assets/img/logo.svg` as applicable.
+- **Raster-master standard (mandatory):** the mark is generated as polished raster concept artwork and used directly as the master (tile cropped to a transparent surround at the org inset geometry); every derived size, favicon, banner/social composite, and platform bundle comes from that master — never approximate a concept with geometric vector redraws. Generator banner/social scenes keep their text/backgrounds with the master composited at the mark placements. Short display names render one-line two-tone (`titleOneLine` in the brand spec: ink first segment, accent remainder, no line break); long names keep stacked lines. `build/icons/` (Electron apps) is an exact mirror of `.github/branding/icons/` — no additional files.
 
 ## Repo Automation, Root Files & Agent Support
 
