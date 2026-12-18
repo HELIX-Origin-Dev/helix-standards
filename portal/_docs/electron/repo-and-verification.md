@@ -10,15 +10,18 @@ weight: 7
 - Mandatory root set: `README.md`, `LICENSE`, `CHANGELOG.md` (Keep-a-Changelog
   + SemVer; `Unreleased` drained into dated sections at release),
   `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.gitignore`, `VERSION`.
-- Optional `.github/hub.json`: per-repo hub catalog config — `exclude`,
-  `display_name`, `category`, `fallback_description`, `featured`
-  (flagship/spotlight), `docs_title`/`docs_url`, `platforms`, `topics`,
-  and card image **source** paths in-repo (`icon`, `icon_light`,
-  `preview_image`, `preview_image_light`). The hub build fetches it per
-  repo, overlays it on the hub `_config.yml` catalog (hub.json wins per
-  field; exclusion unioned), downloads the named sources and converts
-  them to card WebPs (256×256 icons, 1280×640 previews, dark+light).
-  Hub catalog entries remain the fallback for repos without one.
+- Required `.github/hub.json` (aligned with
+  `https://health.helix-origin.club/hub.schema.json`): per-repo hub &
+  health-worker config — `$schema`, `exclude`, `display_name`,
+  `abbreviation`, `category` (required), `fallback_description`, `featured`
+  (flagship/spotlight), `docs_title`/`docs_url`, optional `host`/`path`,
+  `platforms`, `topics` (discovery only; no `helix-cat-*`), and card image
+  **source** paths in-repo (`icon`, `icon_light`,
+  `preview_image`, `preview_image_light`). Both the hub build and the
+  Cloudflare health worker (`/hub.json`) fetch it per repo (hub.json wins
+  per field; `exclude` hides portal display only, never health monitoring),
+  and the hub converts named image sources to card WebPs (256×256 icons,
+  1280×640 previews, dark+light).
 - `.gitignore` uses the grouped box-drawing format (Dependencies / Build
   output / Caches / Secrets / Logs / Tests / Editors / Agent artifacts / OS /
   Scratch). `build/` itself is tracked — only `build/app/` and
@@ -60,7 +63,8 @@ without mutating.
   a developer's scratch folder.** Any test/lane a project actually
   needs (`typecheck`, `lint`, CDP smoke, parser fixtures, release
   probes) is committed inside that project's repo
-  (`scripts/check/…`) or in `helix-test-lab`. A fresh clone must be
+  (`scripts/check/…`) or in `helix-test-lab` (`tests/{node,electron,powershell}/`
+  and `tests/shared/`). A fresh clone must be
   able to reproduce every verification claim from committed files
   alone: local-only scratch scripts may gather one-off evidence,
   but no gate, doc, or handoff may depend on them. (The CDP smoke

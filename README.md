@@ -78,7 +78,7 @@ Both installers avoid hardcoded machine paths and honor environment variables an
 |---|---|---|
 | Rule (`always_on`) | [helix-standards](rules/helix-standards.md) | Execution anti-loop discipline, per-OS security compliance, Git/GitHub CLI + branch-lifecycle rules, secret/agent-artifact hygiene, repo topics/root-files/automation standards, and HELIX branding |
 | Skill | [git-gh-ops](skills/git-gh-ops/SKILL.md) | Cross-shell Git/GitHub CLI invocation, `.gitignore` hygiene, mutation approval protocol, verified `gh` JSON fields, and release publishing |
-| Skill | [helix-platform](skills/helix-platform/SKILL.md) | GitHub Pages Actions deployments, `*.helix-origin.club` subdomains, portal docs sites, and org hub/profile sync (hub.json-authoritative catalog, `helix-cat-*` topics) |
+| Skill | [helix-platform](skills/helix-platform/SKILL.md) | GitHub Pages Actions deployments, `*.helix-origin.club` subdomains, portal docs sites, and `.github/hub.json`-authoritative org hub & Cloudflare health worker sync |
 | Skill | [release](skills/release/SKILL.md) | Semantic release preparation guardrails |
 | Skill | [release-notes](skills/release-notes/SKILL.md) | SemVer proposal & structured emoji release notes generation |
 | Skill | [research](skills/research/SKILL.md) | Opt-in online research with local research log template |

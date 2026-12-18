@@ -760,22 +760,19 @@ portable signed exe** by a C# launcher stub.
 - `portal/_site/` and `portal/data/*.json` are gitignored build output.
 - Every branding image in any Markdown file is theme-aware (`<picture>`);
   portal banner markup survives the build verbatim.
-- **Catalog categories mirror the health page.** The canonical
-  category set lives at `health.helix-origin.club/tags` (categories,
-  primary `helix-cat-*` topics, fallback patterns, per-repo
-  assignment, heartbeat meta) — Portal, Windows Tools, Plugins,
-  Node Tools, Apps. Agents/repos must consult `/tags` before
-  assigning a repo topic or a `hub.json` category: every public repo
-  carries exactly one primary `helix-cat-*` topic, and its
-  `hub.json` `category` matches the mapped category. Keep the set
-  small — with few projects, one bespoke category per project is
-  noise. A repo with no primary topic falls back to health-page
-  pattern matching and then Apps, which is how non-app tooling used
-  to land mis-filed (helix-test-lab: `helix-cat-node`, not Apps).
-- **Health endpoints:** `/tags` (above) and `/heartbeat` (last-run
-  age/ok of the 5-minute health cron) are the machine-readable
-  sources for categorization and liveness — prefer them over
-  scraping the rendered health page.
+- **Catalog categories & health metadata come from `.github/hub.json`.**
+  The canonical category set is `Apps`, `Windows Tools`, `Developer Tools`,
+  `Organization` (published at `https://health.helix-origin.club/tags`,
+  schema at `https://health.helix-origin.club/hub.schema.json`). Every
+  repo ships `.github/hub.json` with its top-level `category` (required
+  even when `"exclude": true`, since `exclude` is portal-display-only
+  and never removes health monitoring). **`helix-cat-*` GitHub topics are
+  retired** — topics are discovery/passthrough metadata only, while
+  `.github/hub.json` is the sole categorization source of truth.
+- **Health endpoints:** consult `https://health.helix-origin.club/openapi.json`,
+  `/hub.schema.json`, `/hub.json`, `/tags`, and `/heartbeat` (last-run
+  age/ok of the 5-minute health cron) — prefer them over scraping the
+  rendered health page.
 
 ## 17. GitHub automation & workflows
 
@@ -867,8 +864,9 @@ portable signed exe** by a C# launcher stub.
   reference `tests/run.mjs` lanes. The org test lab (`helix-test-lab`)
    provides the reusable quality workflows (never macOS legs, never
    packaging) and is the **only** repo
-  that may host a test suite — fully modular, parameterized per target
-  repo, built up on demand. Boot/smoke verification is the per-repo
+  that may host a test suite — organized per framework under
+  `tests/{node,electron,powershell}/` plus `tests/shared/`, parameterized
+  per target repo and built up on demand. Boot/smoke verification is the per-repo
   CDP lane `scripts/check/cdp-smoke.mjs` (`npm run check:cdp`), local
   only (needs a display; isolated temp profile). **Electron binary
   caching:** release and lab-matrix workflows cache `@electron/get`'s
@@ -891,15 +889,18 @@ portable signed exe** by a C# launcher stub.
 - Mandatory root set: `README.md`, `LICENSE`, `CHANGELOG.md` (Keep-a-Changelog
   + SemVer; `Unreleased` drained into dated sections at release),
   `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.gitignore`, `VERSION`.
-- Optional `.github/hub.json`: per-repo hub catalog config — `exclude`,
-  `display_name`, `category`, `fallback_description`, `featured`
-  (flagship/spotlight), `docs_title`/`docs_url`, `platforms`, `topics`,
-  and card image **source** paths in-repo (`icon`, `icon_light`,
-  `preview_image`, `preview_image_light`). The hub build fetches it per
-  repo, overlays it on the hub `_config.yml` catalog (hub.json wins per
-  field; exclusion unioned), downloads the named sources and converts
-  them to card WebPs (256×256 icons, 1280×640 previews, dark+light).
-  Hub catalog entries remain the fallback for repos without one.
+- Required `.github/hub.json` (aligned with
+  `https://health.helix-origin.club/hub.schema.json`): per-repo hub &
+  health-worker config — `$schema`, `exclude`, `display_name`,
+  `abbreviation`, `category` (required), `fallback_description`, `featured`
+  (flagship/spotlight), `docs_title`/`docs_url`, optional `host`/`path`,
+  `platforms`, `topics` (discovery only; no `helix-cat-*`), and card image
+  **source** paths in-repo (`icon`, `icon_light`, `preview_image`,
+  `preview_image_light`). Both the hub build and the Cloudflare health
+  worker (`/hub.json`) fetch it per repo (hub.json wins per field;
+  `exclude` hides portal display only, never health monitoring), and the
+  hub converts named image sources to card WebPs (256×256 icons,
+  1280×640 previews, dark+light).
 - `.gitignore` uses the grouped box-drawing format (Dependencies / Build
   output / Caches / Secrets / Logs / Tests / Editors / Agent artifacts / OS /
   Scratch). `build/` itself is tracked — only `build/app/` and
