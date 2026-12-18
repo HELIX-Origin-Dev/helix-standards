@@ -1,35 +1,47 @@
-# Documentation build outputs
-# Obsidian portal build output
+# ════════════════════════════════════════════════════════════════════════════
+#  Git ignore rules
+#
+#  Grouped by purpose (HELIX Origin grouped format). This repo is the
+#  agent plugin — distribution templates under templates/agents/ are
+#  the product and stay tracked on purpose (see negations below).
+# ════════════════════════════════════════════════════════════════════════════
+
+# ── Build output ───────────────────────────────────────────────────────────
+# Obsidian portal build output.
 portal/_site/
 portal/data/*.json
 mermaid.min.js
 mermaid-init.js
 
-# Local scratch & continuity artifacts
-HANDOFF.md
-/research/
+# ── Logs ───────────────────────────────────────────────────────────────────
+logs/
+*.log
 
-# Secrets, environment files & signing material
+# ── Secrets & credentials ──────────────────────────────────────────────────
+# Secrets, environment files & signing material.
 .env
 .env.*
 !.env.example
 *.pfx
 *.key
 
-# Logs & OS / editor files
-logs/
-*.log
-.DS_Store
-Thumbs.db
+# ── Editors & tooling ──────────────────────────────────────────────────────
 .vscode/*
 !.vscode/extensions.json
 
-# Local agent/tooling artifacts - never commit (HELIX standard)
+# ── Agent artifacts ────────────────────────────────────────────────────────
+# Local scratch & continuity artifacts — never commit (HELIX standard).
 /.opencode/
 AGENTS.md
+HANDOFF.md
 CLAUDE.md
 /.cursor/
 /.continue/
+/research/
 # Distribution templates are the product here — keep them tracked.
 !templates/agents/**/AGENTS.md
 !templates/agents/**/CLAUDE.md
+
+# ── OS artifacts ───────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
