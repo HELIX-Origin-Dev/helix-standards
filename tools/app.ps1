@@ -248,7 +248,7 @@ function Get-PreviewLines {
 
 $catalogAll = Get-StandardsCatalog
 $glyphs = Get-TuiGlyphs
-$appTitle = "HELIX STANDARDS TUI v$appVersion"
+$appTitle = "HS TUI v$appVersion"
 
 if ([Console]::IsInputRedirected) {
     Write-Host 'Interactive TUI requires a real console. Use -List for headless output.'
