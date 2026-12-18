@@ -372,7 +372,7 @@ while ($true) {
     if ($needsFull) {
         Clear-Host
         Write-TitleBar -Text "$appTitle - $view" -RightText $envText -Width $contentW -Glyphs $glyphs -Left $contentX
-        Write-FrameBox -Title $leftTitleV -Lines $visible -Width $listWidth -Height $paneHeight -Left $contentX -Glyphs $glyphs -BorderColor ([ConsoleColor]::Cyan) -Colorize
+        Write-FrameBox -Title $leftTitleV -Lines $visible -Width $listWidth -Height $paneHeight -Left $contentX -Glyphs $glyphs -BorderColor ([ConsoleColor]::Cyan) -Inset 1 -Colorize
         Write-FrameBox -Title 'DETAILS & STATUS' -Lines $detailWrp -Width $detailWidth -Height $paneHeight -Left ($contentX + $listWidth + 1) -Glyphs $glyphs -BorderColor ([ConsoleColor]::Gray) -Inset 1 -Colorize
         Write-ConsolePane -Lines $lastOutputLines -Width $contentW -Top $layout.ConsoleTop -Height $layout.ConsoleH -Title 'CONSOLE' -Glyphs $glyphs -Inset 1 -Left $contentX -Colorize
         Write-BottomBar -LeftText $bottomLeftV -RightText $bottomRightV -Width $contentW -Height $size.Height -Glyphs $glyphs -Left $contentX
@@ -382,7 +382,7 @@ while ($true) {
         $prevBottom = "$bottomLeftV|$bottomRightV"
         $frameDrawn = $true; $drawnView = $viewKey; $drawnW = $size.Width; $drawnH = $size.Height
     } else {
-        $prevLeft = @(Update-BoxContent -Lines $visible -Width $listWidth -TopRow 3 -Height $paneHeight -Left $contentX -Mode 'Start' -PrevLines $prevLeft -Inset 0 -Colorize)
+        $prevLeft = @(Update-BoxContent -Lines $visible -Width $listWidth -TopRow 3 -Height $paneHeight -Left $contentX -Mode 'Start' -PrevLines $prevLeft -Inset 1 -Colorize)
         $prevRight = @(Update-BoxContent -Lines $detailWrp -Width $detailWidth -TopRow 3 -Height $paneHeight -Left ($contentX + $listWidth + 1) -Mode 'Start' -PrevLines $prevRight -Inset 1 -Colorize)
         $prevConsole = @(Update-BoxContent -Lines $lastOutputLines -Width $contentW -TopRow $layout.ConsoleTop -Height $layout.ConsoleH -Left $contentX -Mode 'End' -Placeholder '(no output yet — run an action)' -PrevLines $prevConsole -Inset 1 -Colorize)
         if ("$bottomLeftV|$bottomRightV" -ne $prevBottom) {

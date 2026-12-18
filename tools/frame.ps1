@@ -174,8 +174,9 @@ function Write-BottomBar {
     $border = $Glyphs.H * $innerW
     [Console]::SetCursorPosition($Left, $Height - 4)
     Write-Host "$($Glyphs.TL)$border$($Glyphs.TR)" -ForegroundColor Cyan -NoNewline
-    $leftTextPart = Truncate-Line -Text $LeftText -Max ([Math]::Max(1, $innerW - $RightText.Length - 1))
-    $barText = $leftTextPart + (' ' * [Math]::Max(0, $innerW - $leftTextPart.Length - $RightText.Length)) + $RightText
+    $textW = [Math]::Max(1, $innerW - 2)
+    $leftTextPart = Truncate-Line -Text $LeftText -Max ([Math]::Max(1, $textW - $RightText.Length - 1))
+    $barText = ' ' + $leftTextPart + (' ' * [Math]::Max(0, $textW - $leftTextPart.Length - $RightText.Length)) + $RightText + ' '
     [Console]::SetCursorPosition($Left, $Height - 3)
     Write-Host "$($Glyphs.V)" -ForegroundColor Cyan -NoNewline
     Write-Host $barText -ForegroundColor Gray -NoNewline
@@ -194,8 +195,9 @@ function Update-BottomBarText {
     )
     # Interior-only update of the bottom bar text row (borders untouched).
     $innerW = [Math]::Max(1, $Width - 2)
-    $leftTextPart = Truncate-Line -Text $LeftText -Max ([Math]::Max(1, $innerW - $RightText.Length - 1))
-    $barText = $leftTextPart + (' ' * [Math]::Max(0, $innerW - $leftTextPart.Length - $RightText.Length)) + $RightText
+    $textW = [Math]::Max(1, $innerW - 2)
+    $leftTextPart = Truncate-Line -Text $LeftText -Max ([Math]::Max(1, $textW - $RightText.Length - 1))
+    $barText = ' ' + $leftTextPart + (' ' * [Math]::Max(0, $textW - $leftTextPart.Length - $RightText.Length)) + $RightText + ' '
     try {
         [Console]::SetCursorPosition($Left + 1, $Height - 3)
         Write-Host $barText -NoNewline
@@ -623,8 +625,9 @@ function Write-TitleBar {
     $border = $Glyphs.H * $innerW
     [Console]::SetCursorPosition($Left, 0)
     Write-Host "$($Glyphs.TL)$border$($Glyphs.TR)" -ForegroundColor Cyan -NoNewline
-    $leftTextPart = Truncate-Line -Text $Text -Max ([Math]::Max(1, $innerW - $RightText.Length - 1))
-    $barText = $leftTextPart + (' ' * [Math]::Max(0, $innerW - $leftTextPart.Length - $RightText.Length)) + $RightText
+    $textW = [Math]::Max(1, $innerW - 2)
+    $leftTextPart = Truncate-Line -Text $Text -Max ([Math]::Max(1, $textW - $RightText.Length - 1))
+    $barText = ' ' + $leftTextPart + (' ' * [Math]::Max(0, $textW - $leftTextPart.Length - $RightText.Length)) + $RightText + ' '
     [Console]::SetCursorPosition($Left, 1)
     Write-Host "$($Glyphs.V)" -ForegroundColor Cyan -NoNewline
     Write-Host $barText -ForegroundColor Cyan -NoNewline
