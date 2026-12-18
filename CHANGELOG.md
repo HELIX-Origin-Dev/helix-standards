@@ -4,6 +4,13 @@ All notable changes to **HELIX Standards** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-12-18
+
+### Changed
+
+- **Plugin & branding artwork refresh:** synced un-suffixed dark branding PNGs and updated `assets/logo.png` across the plugin bundle and portal docs.
+- **Documentation & skill alignment:** updated `skills/electron/SKILL.md` (publisher Start Menu `HELIX Origin` folder standard), `skills/release-notes/`, and portal release/packaging docs to reflect workflow-rendered release notes across `electron`, `powershell`, and `no-asset` formats.
+
 ## [0.3.0] - 2026-12-18
 
 ### Changed

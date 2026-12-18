@@ -79,7 +79,12 @@ portable signed exe** by a C# launcher stub.
 - **Engine** (`nsis/engine.nsi`): silent-always; custom params
   `/INSTALLDIR=`, `/DESKTOP=0|1`, `/UNINSTALLKEY=`, `/LOG=` (milestone lines
   the shell tails for progress). Copies files, writes shortcuts + uninstall
-  entry. Its generated uninstaller removes only the install dir.
+  entry (Start Menu shortcut always lives under `$SMPROGRAMS\${APP_PUBLISHER}\<App Name>.lnk`,
+  where `APP_PUBLISHER` is passed from `package.json` `author`, i.e.
+  `HELIX Origin`; upgrades clean up any legacy `$SMPROGRAMS\<App Name>`
+  shortcut/folder). Its generated uninstaller removes only the install dir,
+  the app's own shortcuts, and uses non-recursive `RMDir "$SMPROGRAMS\${APP_PUBLISHER}"`
+  so sibling publisher shortcuts stay intact.
 - **Single-file exe:** payload zip embedded as a resource in a `csc`-
   compiled launcher (assembly version from `VERSION`); extracts to
   `%TEMP%\HELIX-Origin\NH Reader Setup\<stamp>\` (stamp-cached — first

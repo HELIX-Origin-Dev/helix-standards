@@ -5,13 +5,11 @@ slug: "electron/principles-and-layout"
 category: "Electron Standards"
 weight: 1
 ---
-> Org-root standards guide extracted from the **nh-reader 0.4.0** ground-up
-> rebuild (`repos/nh-reader`). Use this as the **base** when rebuilding
-> **lz-launcher** and **r34v-player**: start from the structure, shell,
-> platform layer, IPC model, tooling, packaging, installer, portal, and
-> automation described here; replace only the domain services/features.
-> Every item below exists in the nh-reader tree at 0.4.0 and is the proven
-> pattern.
+> Org-wide Electron baseline originally extracted from the **NH Reader**
+> rebuild and now shipped across **NH Reader**, **R34V Player**, and
+> **LZ Launcher**. Start from this structure, shell, platform layer,
+> IPC model, tooling, packaging, installer, portal, and automation for
+> any HELIX Electron app; replace only the domain services/features.
 >
 > **This guide is a living baseline, not a lock-in.** Where a project needs
 > something different, make the change deliberately, record why in that

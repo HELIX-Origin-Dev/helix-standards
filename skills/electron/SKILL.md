@@ -4,13 +4,11 @@ description: HELIX Electron app standards — shell & Modern-XP design, packagin
 ---
 
 Use when building, packaging, releasing, or auditing a HELIX Electron app (Windows/macOS/Linux desktop).
-> Org-root standards guide extracted from the **nh-reader 0.4.0** ground-up
-> rebuild (`repos/nh-reader`). Use this as the **base** when rebuilding
-> **lz-launcher** and **r34v-player**: start from the structure, shell,
-> platform layer, IPC model, tooling, packaging, installer, portal, and
-> automation described here; replace only the domain services/features.
-> Every item below exists in the nh-reader tree at 0.4.0 and is the proven
-> pattern.
+> Org-wide Electron baseline originally extracted from the **NH Reader**
+> rebuild and now shipped across **NH Reader**, **R34V Player**, and
+> **LZ Launcher**. Start from this structure, shell, platform layer,
+> IPC model, tooling, packaging, installer, portal, and automation for
+> any HELIX Electron app; replace only the domain services/features.
 >
 > **This guide is a living baseline, not a lock-in.** Where a project needs
 > something different, make the change deliberately, record why in that
@@ -677,7 +675,12 @@ portable signed exe** by a C# launcher stub.
 - **Engine** (`nsis/engine.nsi`): silent-always; custom params
   `/INSTALLDIR=`, `/DESKTOP=0|1`, `/UNINSTALLKEY=`, `/LOG=` (milestone lines
   the shell tails for progress). Copies files, writes shortcuts + uninstall
-  entry. Its generated uninstaller removes only the install dir.
+  entry (Start Menu shortcut always lives under `$SMPROGRAMS\${APP_PUBLISHER}\<App Name>.lnk`,
+  where `APP_PUBLISHER` is passed from `package.json` `author`, i.e.
+  `HELIX Origin`; upgrades clean up any legacy `$SMPROGRAMS\<App Name>`
+  shortcut/folder). Its generated uninstaller removes only the install dir,
+  the app's own shortcuts, and uses non-recursive `RMDir "$SMPROGRAMS\${APP_PUBLISHER}"`
+  so sibling publisher shortcuts stay intact.
 - **Single-file exe:** payload zip embedded as a resource in a `csc`-
   compiled launcher (assembly version from `VERSION`); extracts to
   `%TEMP%\HELIX-Origin\NH Reader Setup\<stamp>\` (stamp-cached — first
