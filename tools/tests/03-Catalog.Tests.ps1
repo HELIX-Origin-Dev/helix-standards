@@ -1,7 +1,7 @@
 ﻿# ── 3. Catalog Headless Modes ─────────────────────────────────────────
 Write-Host '[3] Catalog Headless Modes' -ForegroundColor Yellow
 
-$entryPath = Join-Path $repoRoot 'tools\Start-HelixStandardsTui.ps1'
+$entryPath = Join-Path $repoRoot 'tools\app.ps1'
 $jsonOut = & $shellExe -NoProfile -File $entryPath -List -Json
 Assert-Test -Name 'Catalog -Json exits clean' -Condition ($LASTEXITCODE -eq 0)
 $catalog = $jsonOut | ConvertFrom-Json

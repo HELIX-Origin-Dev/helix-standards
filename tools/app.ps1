@@ -26,11 +26,11 @@
     Print the helix-standards version (from plugin.json) and exit.
 
 .EXAMPLE
-    .\Start-HelixStandardsTui.ps1
+    .\app.ps1
     Launches the interactive TUI.
 
 .EXAMPLE
-    pwsh -File tools/Start-HelixStandardsTui.ps1 -List -Json
+    pwsh -File tools/app.ps1 -List -Json
     Lists the catalog as JSON for scripting.
 #>
 [CmdletBinding()]

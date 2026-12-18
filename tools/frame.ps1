@@ -1,6 +1,6 @@
 ﻿# frame.ps1 — shared three-pane TUI primitives (copied from HELIX App
 # Manager frame.ps1; kept in sync by hand per project — repos never
-# reference machine-local tool folders at runtime). Dot-sourced by Start-HelixStandardsTui.ps1.
+# reference machine-local tool folders at runtime). Dot-sourced by app.ps1.
 
 
 function Get-TuiGlyphs {

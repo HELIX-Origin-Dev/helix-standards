@@ -4,7 +4,7 @@ chcp 65001 >nul
 
 setlocal EnableExtensions EnableDelayedExpansion
 
-set "ENTRY_SCRIPT=%~dp0Start-HelixStandardsTui.ps1"
+set "ENTRY_SCRIPT=%~dp0app.ps1"
 
 set "INI_FILE=%~dp0config\powershell.ini"
 
