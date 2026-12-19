@@ -4,6 +4,12 @@ All notable changes to **HELIX Standards** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.3] - 2026-12-18
+
+### Added
+
+- **Electron App Architecture Standards (`rules/helix-standards.md`):** codified Electron standards #1–#6 covering the Dual-Phase API Engine (`BrowserAPIEngine` hidden Chromium session + site-specific local filter/ID-slot engine), in-memory + persistent local disk caching, strict **4×8 (32 slots)** desktop / **1×8** single-column mobile grids with flush `object-fit: cover` viewports, background worker threads, native-first media/archive loading with offline priority, Library vs. Downloads separation with unified `+` collection dropdowns, local-first interactions with explicit Settings → Account Sync, and standardized app icons/AUMID/strict-packaging/dev DevTools.
+
 ## [0.3.2] - 2026-12-18
 
 ### Changed
