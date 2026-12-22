@@ -48,8 +48,8 @@
     }
   ],
   "strip": "Open Source  •  Premade Profiles  •  Windows  •  macOS  •  Linux",
-  "domain": "taurifier-catalog.helix-origin.club",
-  "footer": "HELIX Origin   |   taurifier-catalog.helix-origin.club",
+  "domain": "github.com/HELIX-Origin-Dev/taurifier-catalog",
+  "footer": "HELIX Origin   |   github.com/HELIX-Origin-Dev/taurifier-catalog",
   "glyphBox": {
     "x": 28,
     "y": 36,
