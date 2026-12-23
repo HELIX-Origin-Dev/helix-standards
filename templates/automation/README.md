@@ -11,7 +11,9 @@ Copy these files into a repo's `.github/` when bootstrapping automation
 | `workflows/label-sync.yml` | `.github/workflows/label-sync.yml` | Upserts `labels.yml` taxonomy |
 | `workflows/stale.yml` | `.github/workflows/stale.yml` | 60d stale / 14d close |
 | `workflows/triage.yml` | `.github/workflows/triage.yml` | Auto-assigns `@og-nimbi` |
-| `workflows/dependabot-auto-merge.yml` | `.github/workflows/dependabot-auto-merge.yml` | Patch/minor auto-merge after checks |
+| `workflows/dependabot-auto-merge.yml` | `.github/workflows/dependabot-auto-merge.yml` | Patch-only auto-merge after checks (only safe updates; org-standard PR comments) |
+| `workflows/dependabot-linked-issue.yml` | `.github/workflows/dependabot-linked-issue.yml` | Opens a tracking issue linked both ways with every Dependabot PR; above-patch PRs stay open for manual review (never auto-merged) |
+| `workflows/dependabot-release.yml` | `.github/workflows/dependabot-release.yml` | On a Dependabot merge to main: patch-bumps the version, adds the changelog entry, tags `v<next>` (normal release workflow then publishes) |
 | `dependabot.yml` | `.github/dependabot.yml` | GitHub Actions ecosystem (all repos) |
 | `dependabot.npm.yml` | `.github/dependabot.yml` (instead) | Adds weekly grouped npm updates — use only where `package.json` exists |
 | `workflows/codeql.yml` | `.github/workflows/codeql.yml` | JavaScript/TypeScript repos only |

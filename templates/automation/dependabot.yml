@@ -1,0 +1,18 @@
+# Dependabot — GitHub Actions ecosystem (all repos).
+# Copy to .github/dependabot.yml. Weekly grouped updates; the
+# dependabot-auto-merge workflow squash-merges patch-only updates
+# after required checks pass. Anything above a patch is never
+# auto-merged: the PR stays open for manual review/merge, tracked
+# by a linked issue (dependabot-linked-issue.yml).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      actions:
+        patterns:
+          - "*"

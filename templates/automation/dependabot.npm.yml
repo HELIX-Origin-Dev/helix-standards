@@ -1,0 +1,24 @@
+# Dependabot — npm ecosystem (repos with package.json only).
+# Copy to .github/dependabot.yml INSTEAD of dependabot.yml's npm
+# section (merge with the github-actions entry when both apply).
+# Weekly grouped updates; the dependabot-auto-merge workflow
+# squash-merges patch-only updates after required checks pass
+# Anything above a patch is never auto-merged: the PR stays open
+# for manual review/merge, tracked by a linked issue
+# (dependabot-linked-issue.yml). Scoped dependencies from GitHub Packages
+# additionally need registry auth configured for Dependabot
+# (repo .npmrc scope mapping + a packages-scoped token secret).
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      dependencies:
+        patterns:
+          - "*"
+        update-types:
+          - "patch"

@@ -778,7 +778,7 @@ portable signed exe** by a C# launcher stub.
 
 - Org automation suite per repo: labeler (`.github/labeler.yml`), label
   sync from `.github/labels.yml`, issue templates, PR template, `CODEOWNERS`,
-  dependabot (npm + actions variants) with auto-merge for patch/minor,
+  dependabot (npm + actions variants) with auto-merge for patch-only safe updates,
   stale hygiene, triage auto-assign, CodeQL (build-mode none), announce-to-hub
   (purpose-thread dispatch); run cleanup is lab-owned (the helix-test-lab
   daily superseded-only sweep in `scripts/cleanup-runs.mjs`), not per-repo.
