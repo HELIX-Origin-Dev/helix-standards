@@ -1,7 +1,6 @@
 # GitHub Automation Templates (canonical)
 
-Copy these files into a repo's `.github/` when bootstrapping automation
-(mandatory per the repo automation suite standard in `rules/helix-standards.md`):
+Copy these files into a repo's `.github/` when bootstrapping automation (mandatory per the repo automation suite standard in `rules/helix-standards.md`):
 
 | Template | Destination | Notes |
 |---|---|---|
@@ -22,13 +21,6 @@ Copy these files into a repo's `.github/` when bootstrapping automation
 | `pull_request_template.md` | `.github/pull_request_template.md` | Skip when a repo already has one |
 | `CODEOWNERS` | `.github/CODEOWNERS` | `* @og-nimbi` |
 
-Privileged workflows pass `${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}`
-(elevated org token with default-token fallback). Mandatory rule (user,
-2026-12-22): never use deprecated tools or runtimes in any workflow — pin
-`setup-node` to the latest LTS Node only, keep every action on a major whose
-declared runtime is a supported LTS Node, and bump org-wide when deprecation
-notices appear.
+Privileged workflows pass `${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}` (elevated org token with default-token fallback). Mandatory rule (user, 2026-12-22): never use deprecated tools or runtimes in any workflow — pin `setup-node` to the latest LTS Node only, keep every action on a major whose declared runtime is a supported LTS Node, and bump org-wide when deprecation notices appear.
 
-After copying: commit as `feat(workflows): add PR/issue/label automation suite`,
-push, and confirm the **Sync Labels** run goes green (it fires automatically
-because `labels.yml` changed).
+After copying: commit as `feat(workflows): add PR/issue/label automation suite`, push, and confirm the **Sync Labels** run goes green (it fires automatically because `labels.yml` changed).

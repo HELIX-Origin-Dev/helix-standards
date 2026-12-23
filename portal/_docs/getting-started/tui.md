@@ -6,10 +6,7 @@ category: "Getting Started"
 weight: 2
 ---
 
-The Standards TUI is a **live catalog browser**, not a menu wrapper: it
-renders the standards catalog (rules, skills, agent integrations,
-templates, docs) in the standard three-pane design, with the OS default
-handler opening the selected file.
+The Standards TUI is a **live catalog browser**, not a menu wrapper: it renders the standards catalog (rules, skills, agent integrations, templates, docs) in the standard three-pane design, with the OS default handler opening the selected file.
 
 ```bash
 pwsh -File tools/app.ps1            # interactive browser
@@ -27,9 +24,7 @@ pwsh -File tools/app.ps1 -Version   # print the plugin version
 - **CONSOLE pane:** the browser's own log lines (opens, searches, filters).
 - **Hint bar:** a framed bar with segmented `[Key] Label` hints for the current view.
 
-Frames draw once per view and size; navigation rewrites only changed
-interior rows, text is inset 1 from every border, the cursor is hidden
-while the TUI runs, and the window is never auto-maximized.
+Frames draw once per view and size; navigation rewrites only changed interior rows, text is inset 1 from every border, the cursor is hidden while the TUI runs, and the window is never auto-maximized.
 
 ## Keybindings
 
@@ -45,7 +40,4 @@ while the TUI runs, and the window is never auto-maximized.
 
 ## Headless modes
 
-For scripts and CI, the same catalog is available without the TUI:
-`-List` prints it grouped by category (add `-Category <id>` or
-`-Search <text>` to filter), `-Json` emits structured output, and
-`-Version` prints the `plugin.json` version.
+For scripts and CI, the same catalog is available without the TUI: `-List` prints it grouped by category (add `-Category <id>` or `-Search <text>` to filter), `-Json` emits structured output, and `-Version` prints the `plugin.json` version.

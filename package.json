@@ -1,0 +1,9 @@
+{
+  "name": "helix-standards",
+  "version": "0.3.3",
+  "private": true,
+  "description": "HELIX Origin internal agent standards plugin. package.json exists only to carry the locally callable markdown formatter script; plugin.json remains the version source of truth.",
+  "scripts": {
+    "format:md": "node scripts/format-md.mjs"
+  }
+}

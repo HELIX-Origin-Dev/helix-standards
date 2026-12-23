@@ -19,4 +19,5 @@ Highlights (the canonical rules win on any conflict):
 - Mutating `git`/`gh` actions always need explicit approval; target repos explicitly (`git -C`, `gh -R`).
 - Never commit secrets or local-only artifacts (`HANDOFF.md`, `.opencode/`, `.env*`, logs).
 - Every project follows per-OS native security baselines (see rules).
-- Electron apps follow the org Electron standard (bottom-bar dock, minimal titlebar, modern-XP, bundled pinned tools, dry-run-only installer verification — see rules).
+- Coding standards are primary (purpose naming, modular structure, shared helpers, dependency/verification discipline — see rules); per-toolkit skills contain only their own mechanisms.
+- Tauri apps are the current desktop/mobile standard (native webview, stock UA, no CDP — see the `tauri` skill); remaining Electron apps follow the org Electron standard (bottom-bar dock, minimal titlebar, modern-XP, bundled pinned tools, dry-run-only installer verification — see rules).

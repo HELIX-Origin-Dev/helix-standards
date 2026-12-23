@@ -1,11 +1,6 @@
 # Agent Integration Templates
 
-Canonical starter files that wire the HELIX Origin standards into the
-major coding agents. These are **distribution templates**: copy (or
-link) them into a target project/repo's agent configuration location.
-They intentionally stay short pointers to the canonical rules
-(`rules/helix-standards.md` in this repo) so there is exactly one
-source of truth.
+Canonical starter files that wire the HELIX Origin standards into the major coding agents. These are **distribution templates**: copy (or link) them into a target project/repo's agent configuration location. They intentionally stay short pointers to the canonical rules (`rules/helix-standards.md` in this repo) so there is exactly one source of truth.
 
 | Agent(s) | Template | Install target in the project |
 |---|---|---|
@@ -15,9 +10,6 @@ source of truth.
 | Cursor | `cursor/rules/helix-standards.mdc` | `.cursor/rules/helix-standards.mdc` |
 | Antigravity | (plugin layout) | Install via `scripts/install.ps1` / `scripts/install.sh` (plugin.json + `rules/` + `skills/`) |
 
-Verify after installing: ask the agent a standards question (e.g.
-"what is the branch lifecycle rule?") and confirm it can cite the
-canonical rules rather than improvising.
+Verify after installing: ask the agent a standards question (e.g. "what is the branch lifecycle rule?") and confirm it can cite the canonical rules rather than improvising.
 
-Browse these templates interactively with the cross-platform TUI:
-`tools/app.ps1` → **Agent Integrations** category.
+Browse these templates interactively with the cross-platform TUI: `tools/app.ps1` → **Agent Integrations** category.

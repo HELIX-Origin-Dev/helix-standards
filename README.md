@@ -83,6 +83,8 @@ Both installers avoid hardcoded machine paths and honor environment variables an
 | Skill | [release-notes](skills/release-notes/SKILL.md) | SemVer proposal & structured emoji release notes generation |
 | Skill | [research](skills/research/SKILL.md) | Opt-in online research with local research log template |
 | Skill | [verify](skills/verify/SKILL.md) | Proportionate local git/secret/check verification without looping |
+| Skill | [electron](skills/electron/SKILL.md) | Electron-only mechanisms for remaining (legacy) Electron apps — IPC contract, platform layer, Modern-XP shell, packaging/installer, Electron verification lanes; builds on the primary Coding standards |
+| Skill | [tauri](skills/tauri/SKILL.md) | Tauri-v2-only mechanisms for current Tauri desktop/mobile apps — native webview rules, config/per-OS merges, Rust platform modules, command/bridge contract, capabilities, plugin baseline, template SQLite store, Taurifier-native builds, per-OS packaging; builds on the primary Coding standards |
 
 ## Agent Integrations & TUI Browser
 
@@ -104,7 +106,7 @@ Linux/macOS launcher: `tools/app.sh` (requires `pwsh` on PATH).
 helix-standards/
 ├── plugin.json                  # Antigravity plugin manifest (name, version, logo)
 ├── rules/helix-standards.md     # Always-on global rules (canonical source)
-├── skills/                      # On-demand skills (git-gh-ops, helix-platform, release, release-notes, research, verify)
+├── skills/                      # On-demand skills (electron, tauri, git-gh-ops, helix-platform, release, release-notes, research, verify)
 ├── templates/
 │   ├── agents/                  # Per-agent distribution templates (AGENTS.md, CLAUDE.md, Copilot, Cursor)
 │   ├── automation/              # Repo automation suite templates (labeler, stale, triage, Dependabot, CodeQL)

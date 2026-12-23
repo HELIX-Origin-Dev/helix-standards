@@ -10,6 +10,8 @@
 # Obsidian portal build output.
 portal/_site/
 portal/data/*.json
+# Branding-generator specs are local generator inputs, never tracked.
+portal/scripts/branding/specs/*.json
 mermaid.min.js
 mermaid-init.js
 
