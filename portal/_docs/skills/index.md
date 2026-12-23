@@ -14,6 +14,8 @@ Compatible agents load **skills** using progressive disclosure: only each skill'
 |---|---|---|
 | `git-gh-ops` | Multi-repo `git` commits, `.gitignore` checks, branch lifecycle, `gh` release publishing, and Actions inspection | [Git & GitHub CLI Operations](/skills/git-gh-ops/) |
 | `helix-platform` | GitHub Pages workflow deploys, `*.helix-origin.club` routing, Obsidian portal styling, repo automation/topics/root-files standards, agent integrations, and org portal/profile sync | [HELIX Platform & Pages](/skills/helix-platform/) |
+| `electron` | Building, packaging, releasing, or auditing a remaining (legacy) HELIX Electron app — Electron-only mechanisms (IPC contract, platform layer, Modern-XP shell, packaging/installer, Electron verification lanes); shared coding topics live in the primary Coding standards | — |
+| `tauri` | Building, packaging, releasing, or auditing HELIX Tauri v2 apps (native-webview rules, config/per-OS merges, Rust platform modules, command/bridge contract, capabilities, plugin baseline, template store, Taurifier-native builds, per-OS packaging) | [Tauri App Standards](/skills/tauri/) |
 | `release` | Starting or checking semantic release preparation without premature version bumps | [Release, Research & Verification](/skills/release-and-verify/) |
 | `release-notes` | Proposing SemVer bumps and authoring emoji-structured release notes at release time | [Release, Research & Verification](/skills/release-and-verify/) |
 | `research` | Opt-in pre-edit online verification with structured local research logs | [Release, Research & Verification](/skills/release-and-verify/) |
