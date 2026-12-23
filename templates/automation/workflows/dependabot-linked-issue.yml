@@ -1,6 +1,7 @@
 # Dependabot linked issues (org policy, user 2026-12-22): Dependabot
-# opens the PR either way, so every Dependabot PR gets a linked
-# tracking issue (issue -> PR in the body, PR comment -> issue).
+# opens the PR either way, so every Dependabot PR gets its OWN linked
+# tracking issue — major, minor, or patch alike (issue -> PR in the
+# body, PR comment -> issue).
 # Patch updates auto-merge after checks pass
 # (dependabot-auto-merge.yml). Anything above a patch (minor/major)
 # is NEVER auto-merged: its PR stays open for manual review/merge,
@@ -77,10 +78,11 @@ jobs:
           UPDATED_JSON: ${{ steps.meta.outputs.updated-dependencies }}
         run: |
           set -euo pipefail
-          DEP_SLUG=$(printf '%s' "$DEP_NAMES" | head -n 1 | tr -c 'a-zA-Z0-9' '-' | sed 's/^-*//;s/-*$//')
           OLD_VER=$(printf '%s' "$UPDATED_JSON" | jq -r '.[0]["old-version"] // "?"' 2>/dev/null || echo "?")
           NEW_VER=$(printf '%s' "$UPDATED_JSON" | jq -r '.[0]["new-version"] // "?"' 2>/dev/null || echo "?")
-          MARKER="dependabot-update:${{ github.repository }}:${DEP_SLUG}:${NEW_VER}"
+          # Own linked issue per PR (same PR-scoped marker as patch) —
+          # never shared/deduped across PRs for the same update.
+          MARKER="dependabot-linked-issue:${{ github.repository }}:${PR_NUMBER}"
           EXISTING=$(gh issue list -R "${{ github.repository }}" --state all --search "$MARKER in:body" --json number,url --jq '.[0] // empty | "\(.number) \(.url)"' 2>/dev/null || echo "")
           if [ -n "$EXISTING" ]; then
             EXISTING_NUM=$(printf '%s' "$EXISTING" | cut -d' ' -f1)
