@@ -1,5 +1,5 @@
 ---
-name: electron
+name: Electron
 description: HELIX Electron app standards — Electron-specific mechanisms only (IPC contract, platform layer, main-process services, renderer shell, Modern-XP design, packaging, installer, and Electron verification lanes) for Windows/macOS/Linux desktop apps. Builds on the primary Coding standards in rules/helix-standards.md, which govern every shared coding topic.
 ---
 

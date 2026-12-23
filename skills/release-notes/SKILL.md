@@ -1,5 +1,5 @@
 ---
-name: release-notes
+name: Release Notes
 description: Prepare semantic version proposals and professional release notes at actual release time
 ---
 

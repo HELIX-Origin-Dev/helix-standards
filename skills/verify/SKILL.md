@@ -1,5 +1,5 @@
 ---
-name: verify
+name: Verify
 description: Verify local changes (safety, hygiene, correctness) without looping
 ---
 

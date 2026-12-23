@@ -20,6 +20,6 @@ Also test installer dry-runs into a temporary directory on your target OS (`scri
 
 ## Pull Request Checklist
 
-1. Place global always-on rules in `rules/helix-standards.md` and task-scoped workflows in `skills/<name>/SKILL.md` (with matching YAML `name`).
+1. Place global always-on rules in `rules/helix-standards.md` and task-scoped workflows in `skills/<id>/SKILL.md` (folder = lowercase kebab-case skill ID; YAML `name` = its Title Case display name, e.g. folder `release-notes` → name `Release Notes`).
 2. Update `portal/_docs/` and `CHANGELOG.md` (under `[Unreleased]`) when rules, skills, or installer flags change.
 3. Confirm `node scripts/validate.mjs` and CI pass cleanly.

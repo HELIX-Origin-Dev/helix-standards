@@ -1,5 +1,5 @@
 ---
-name: tauri
+name: Tauri
 description: HELIX Tauri v2 app standards — Tauri-specific mechanisms only (native webview rules, tauri.conf and per-OS config, Rust runtime and platform modules, command/bridge contract, capabilities and permissions, plugin baseline, template SQLite store, Taurifier-native builds, installer/Android/iOS packaging, and Tauri verification lanes). Builds on the primary Coding standards in rules/helix-standards.md, which govern every shared coding topic.
 ---
 

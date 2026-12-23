@@ -1,5 +1,5 @@
 ---
-name: release
+name: Release
 description: Prepare semantic release notes (no version bump until declared)
 ---
 

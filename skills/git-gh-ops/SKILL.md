@@ -1,5 +1,5 @@
 ---
-name: git-gh-ops
+name: Git Gh Ops
 description: Strict Git and GitHub CLI operational runbook for HELIX Origin repositories across PowerShell 5.1, PowerShell 7+, and CMD, covering repo targeting, pre-commit .gitignore hygiene, mutation approval, verified gh flags/--json fields, and release tag/publish flows.
 ---
 

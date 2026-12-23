@@ -1,5 +1,5 @@
 ---
-name: research
+name: Research
 description: Run opt-in online research before edits (writes local research log)
 ---
 

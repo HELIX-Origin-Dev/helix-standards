@@ -85,8 +85,12 @@ if (!fs.existsSync(skillsDir)) {
     const yamlBlock = fm[1];
     const nameMatch = yamlBlock.match(/^name:\s*(.+)$/m);
     const descMatch = yamlBlock.match(/^description:\s*(.+)$/m);
-    if (!nameMatch || nameMatch[1].trim().replace(/^['"]|['"]$/g, '') !== entry.name) {
-      errors.push(`Skill frontmatter "name" does not match folder "${entry.name}" in skills/${entry.name}/SKILL.md`);
+    // OpenCode: folder path is the lowercase kebab-case skill ID; frontmatter
+    // "name" is the Title Case display name (docs example: folder
+    // "git-release" -> name "Git Release").
+    const displayName = entry.name.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    if (!nameMatch || nameMatch[1].trim().replace(/^['"]|['"]$/g, '') !== displayName) {
+      errors.push(`Skill frontmatter "name" must be the Title Case display name "${displayName}" for folder ID "${entry.name}" in skills/${entry.name}/SKILL.md`);
     }
     if (!descMatch || !descMatch[1].trim()) {
       errors.push(`Missing or empty "description" in skills/${entry.name}/SKILL.md`);

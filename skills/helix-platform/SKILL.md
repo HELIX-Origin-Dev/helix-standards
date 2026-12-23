@@ -1,5 +1,5 @@
 ---
-name: helix-platform
+name: Helix Platform
 description: HELIX-Origin-Dev GitHub Pages, portal docs sites, org hub, and org-profile standards
 ---
 
