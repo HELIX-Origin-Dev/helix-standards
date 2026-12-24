@@ -1,50 +1,12 @@
-﻿# frame.ps1 — shared three-pane TUI primitives (copied from HELIX App
-# Manager frame.ps1; kept in sync by hand per project — repos never
-# reference machine-local tool folders at runtime). Dot-sourced by app.ps1.
+﻿Set-StrictMode -Version Latest
+
+# Frame.psm1 — three-pane TUI primitives (adapted from HELIX App Manager
+# frame.ps1; glyphs come from Theme.psm1 Get-TuiGlyphs via
+# ConvertTo-FrameGlyphs). PS 5.1-compatible syntax only (no &&/||/??/ternary).
+# No auto-maximize: layout fits the current terminal/cmd size; manual
+# resizes settle via Wait-TuiSizeStable in Draw-ThreePane.
 
 
-function Get-TuiGlyphs {
-    # Canonical HELIX TUI glyph standard (source: windows-* Theme.psm1):
-    # UTF-8 rounded set, OEM block-element set, ASCII fallback. All values
-    # are STRINGS so border repeats use string operators. TL/H/V are the
-    # frame-box keys (rounded set); the full field set (BTop/Ptr/Chk/...)
-    # is included so any consumer works.
-    $cp = 0
-    try { $cp = [Console]::OutputEncoding.CodePage } catch { }
-    if ($cp -eq 65001) {
-        return @{
-            TL = [string][char]0x256D; TR = [string][char]0x256E; BL = [string][char]0x2570; BR = [string][char]0x256F
-            H  = [string][char]0x2500; V  = [string][char]0x2502
-            ML = [string][char]0x251C; MR = [string][char]0x2524
-            BTop = [string][char]0x2500; BBottom = [string][char]0x2500; BLeft = [string][char]0x2502; BRight = [string][char]0x2502
-            TLq = [string][char]0x256D; TRq = [string][char]0x256E; BLq = [string][char]0x2570; BRq = [string][char]0x256F
-            BarFull = [string][char]0x2588; BarEmpty = [string][char]0x2591
-            Ptr = [string][char]0x25B8; Chk = [string][char]0x25A0; Unch = [string][char]0x25A1
-            Arr = [string][char]0x2192; Dot = [string][char]0x2022
-        }
-    }
-    if ($cp -in @(437, 720, 737, 775, 850, 852, 855, 857, 858, 860, 861, 862, 863, 864, 865, 866, 869)) {
-        return @{
-            TL = [string][char]0x259B; TR = [string][char]0x259C; BL = [string][char]0x2599; BR = [string][char]0x259F
-            H  = [string][char]0x2580; V  = [string][char]0x258C
-            ML = [string][char]0x258C; MR = [string][char]0x2590
-            BTop = [string][char]0x2580; BBottom = [string][char]0x2584; BLeft = [string][char]0x258C; BRight = [string][char]0x2590
-            TLq = [string][char]0x259B; TRq = [string][char]0x259C; BLq = [string][char]0x2599; BRq = [string][char]0x259F
-            BarFull = [string][char]0x2588; BarEmpty = [string][char]0x2591
-            Ptr = [string][char]0x25BA; Chk = [string][char]0x25A0; Unch = ' '
-            Arr = [string][char]0x2192; Dot = [string][char]0x2022
-        }
-    }
-    return @{
-        TL = '+'; TR = '+'; BL = '+'; BR = '+'; H = '-'; V = '|'
-        ML = '+'; MR = '+'
-        BTop = '-'; BBottom = '-'; BLeft = '|'; BRight = '|'
-        TLq = '+'; TRq = '+'; BLq = '+'; BRq = '+'
-        BarFull = '#'; BarEmpty = '.'
-        Ptr = '>'; Chk = 'x'; Unch = ' '
-        Arr = '->'; Dot = '*'
-    }
-}
 function Get-TuiSize {
     $w = 100; $h = 30
     try {
@@ -153,7 +115,13 @@ function Write-ConsolePane {
         $start = [Math]::Max(0, $Lines.Count - $inner)
         $tail = @($Lines[$start..($Lines.Count - 1)])
     }
-    if ($tail.Count -eq 0) { $tail = @('(no output yet — run an action)') }
+    if ($tail.Count -eq 0) {
+        $consolePlaceholder = '(no output yet — run an action)'
+        if (Get-Command Get-HelixTuiConfig -ErrorAction SilentlyContinue) {
+            $consolePlaceholder = [string](Get-HelixTuiConfig).ConsolePlaceholder
+        }
+        $tail = @($consolePlaceholder)
+    }
     Write-FrameBox -Title $Title -Lines $tail -Width $Width -Height $Height -Left $Left -TopRow $Top -Glyphs $Glyphs -BorderColor ([ConsoleColor]::DarkGray) -Inset $Inset -Colorize:$Colorize
 }
 
@@ -572,26 +540,6 @@ function Wrap-TextLines {
     return $out
 }
 
-function Set-TuiMaximized {
-    # Open maximized: layout re-reads the terminal size, so maximizing
-    # here makes all panes fit the display. Windows only (dev-box
-    # launcher); elsewhere a no-op. NOTE: the resize lands ASYNC — the
-    # caller must wait for the size to settle (Wait-TuiSizeStable)
-    # before drawing any frame, or the first frame is drawn at the
-    # small opening size and cached as if it were final.
-    try {
-        if ($env:OS -ne 'Windows_NT') { return }
-        if (-not ([System.Management.Automation.PSTypeName]'HelixTui.Win32').Type) {
-            Add-Type -Namespace HelixTui -Name Win32 -MemberDefinition @'
-[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr hWnd, int nCmdShow);
-[DllImport("kernel32.dll")] public static extern System.IntPtr GetConsoleWindow();
-'@
-        }
-        $hwnd = [HelixTui.Win32]::GetConsoleWindow()
-        if ($hwnd -ne [System.IntPtr]::Zero) { [void][HelixTui.Win32]::ShowWindow($hwnd, 3) }
-    } catch { }
-}
-
 function Wait-TuiSizeStable {
     param([int]$TimeoutMs = 2500, [int]$QuietPolls = 3, [int]$PollMs = 80)
     # Poll the terminal size until it stops changing (post-maximize /
@@ -635,3 +583,143 @@ function Write-TitleBar {
     [Console]::SetCursorPosition($Left, 2)
     Write-Host "$($Glyphs.BL)$border$($Glyphs.BR)" -ForegroundColor Cyan -NoNewline
 }
+
+# ── Theme glyph adaptation ─────────────────────────────────────────────────
+function ConvertTo-FrameGlyphs {
+    param($G)
+    return @{ TL = $G.TLq; TR = $G.TRq; BL = $G.BLq; BR = $G.BRq; H = $G.BTop; V = $G.BLeft }
+}
+
+# ── Three-pane draw (module-owned frame state) ─────────────────────────────
+$script:LastOutput = @()
+$script:FrameDrawn = $false
+$script:DrawnKey = ''
+$script:DrawnW = 0
+$script:DrawnH = 0
+$script:PrevLeft = @()
+$script:PrevRight = @()
+$script:PrevConsole = @()
+$script:PrevBottom = ''
+
+function Add-TuiConsoleLine {
+    param([string]$Line)
+    if ([string]::IsNullOrWhiteSpace($Line)) { return }
+    $maxHistory = 60
+    if (Get-Command Get-HelixTuiConfig -ErrorAction SilentlyContinue) {
+        $maxHistory = [int](Get-HelixTuiConfig).ConsoleHistoryMax
+    }
+    $script:LastOutput += $Line
+    if ($script:LastOutput.Count -gt $maxHistory) {
+        $script:LastOutput = @($script:LastOutput[($script:LastOutput.Count - $maxHistory)..($script:LastOutput.Count - 1)])
+    }
+}
+
+function Reset-TuiFrame {
+    $script:FrameDrawn = $false
+}
+
+function Set-TuiCursorVisible {
+    param([bool]$Visible)
+    try { [Console]::CursorVisible = $Visible } catch { }
+}
+
+function Get-TuiGeometry {
+    param([int]$TermWidth, [int]$TermHeight)
+    $marginX = 1
+    $listRatio = 0.38
+    if (Get-Command Get-HelixTuiConfig -ErrorAction SilentlyContinue) {
+        $tuiCfg = Get-HelixTuiConfig
+        $marginX = [int]$tuiCfg.MarginX
+        $listRatio = [double]$tuiCfg.ListRatio
+    }
+    $contentX = $marginX
+    $contentW = [Math]::Max(10, $TermWidth - (2 * $marginX))
+    $listWidth = [Math]::Max(28, [int]($contentW * $listRatio))
+    $detailWidth = $contentW - $listWidth - 1
+    $layout = Get-PaneLayout $TermHeight
+    return [pscustomobject]@{
+        MarginX = $marginX; ContentX = $contentX; ContentW = $contentW
+        ListWidth = $listWidth; DetailWidth = $detailWidth
+        PaneHeight = $layout.UpperH; ConsoleTop = $layout.ConsoleTop; ConsoleH = $layout.ConsoleH
+    }
+}
+
+# Single draw entry for every view: full frame on view/size change,
+# content-only row updates otherwise. Caller supplies plain-text lines;
+# details are wrapped, console shows the retained output tail.
+function Draw-ThreePane {
+    param(
+        [Parameter(Mandatory = $true)][string]$Key,
+        [Parameter(Mandatory = $true)][string]$Title,
+        [string]$RightText = '',
+        [string]$LeftTitle = 'ACTIONS',
+        [string[]]$LeftLines = @(),
+        [string[]]$DetailLines = @(),
+        [string]$BottomLeft = '',
+        [string]$BottomRight = ''
+    )
+    $cfg = $null
+    if (Get-Command Get-HelixTuiConfig -ErrorAction SilentlyContinue) { $cfg = Get-HelixTuiConfig }
+    $consolePlaceholder = $(if ($cfg) { [string]$cfg.ConsolePlaceholder } else { '(no output yet — run an action)' })
+    # Hide the cursor for the whole draw: a visible cursor teleporting
+    # between rewritten rows is the main source of nav glitch/flicker.
+    # Callers restore it on exit (Invoke-HelixTui finally block).
+    Set-TuiCursorVisible $false
+    $glyphs = ConvertTo-FrameGlyphs (Get-TuiGlyphs)
+    $size = Get-TuiSize
+    if ($script:FrameDrawn -and ($size.Width -ne $script:DrawnW -or $size.Height -ne $script:DrawnH)) {
+        $size = Wait-TuiSizeStable
+        $script:FrameDrawn = $false
+    }
+    $minWidth = $(if ($cfg) { [int]$cfg.MinWidth } else { 60 })
+    $minHeight = $(if ($cfg) { [int]$cfg.MinHeight } else { 18 })
+    if ($size.Width -lt $minWidth -or $size.Height -lt $minHeight) {
+        Clear-Host
+        Write-Host "Terminal too small (minimum ${minWidth}x${minHeight}). Resize and press any key."
+        $null = [Console]::ReadKey($true)
+        $script:FrameDrawn = $false
+        return (Get-TuiGeometry -TermWidth $size.Width -TermHeight $size.Height)
+    }
+    $geo = Get-TuiGeometry -TermWidth $size.Width -TermHeight $size.Height
+    $detailWrp = @(Wrap-TextLines -Lines $DetailLines -Width ([Math]::Max(10, $geo.DetailWidth - 4)))
+    $bottomKey = "$BottomLeft|$BottomRight"
+    $needsFull = (-not $script:FrameDrawn) -or ($script:DrawnKey -ne $Key) -or ($size.Width -ne $script:DrawnW) -or ($size.Height -ne $script:DrawnH)
+    if ($needsFull) {
+        Clear-Host
+        Write-TitleBar -Text $Title -RightText $RightText -Width $geo.ContentW -Glyphs $glyphs -Left $geo.ContentX
+        $leftBorderColor = $(if ($cfg) { [ConsoleColor][string]$cfg.LeftBorderColor } else { [ConsoleColor]::Cyan })
+        $detailBorderColor = $(if ($cfg) { [ConsoleColor][string]$cfg.DetailBorderColor } else { [ConsoleColor]::Gray })
+        $detailTitle = $(if ($cfg) { [string]$cfg.DetailTitle } else { 'DETAILS & STATUS' })
+        $consoleTitle = $(if ($cfg) { [string]$cfg.ConsoleTitle } else { 'CONSOLE' })
+        Write-FrameBox -Title $LeftTitle -Lines $LeftLines -Width $geo.ListWidth -Height $geo.PaneHeight -Left $geo.ContentX -Glyphs $glyphs -BorderColor $leftBorderColor -Inset 1 -Colorize
+        Write-FrameBox -Title $detailTitle -Lines $detailWrp -Width $geo.DetailWidth -Height $geo.PaneHeight -Left ($geo.ContentX + $geo.ListWidth + 1) -Glyphs $glyphs -BorderColor $detailBorderColor -Inset 1 -Colorize
+        Write-ConsolePane -Lines $script:LastOutput -Width $geo.ContentW -Top $geo.ConsoleTop -Height $geo.ConsoleH -Title $consoleTitle -Glyphs $glyphs -Inset 1 -Left $geo.ContentX -Colorize
+        Write-BottomBar -LeftText $BottomLeft -RightText $BottomRight -Width $geo.ContentW -Height $size.Height -Glyphs $glyphs -Left $geo.ContentX
+        $script:PrevLeft = @(Get-DisplayedRows -Lines $LeftLines -InnerH ([Math]::Max(0, $geo.PaneHeight - 2)) -Mode 'Start')
+        $script:PrevRight = @(Get-DisplayedRows -Lines $detailWrp -InnerH ([Math]::Max(0, $geo.PaneHeight - 2)) -Mode 'Start')
+        $script:PrevConsole = @(Get-DisplayedRows -Lines $script:LastOutput -InnerH ([Math]::Max(0, $geo.ConsoleH - 2)) -Mode 'End' -Placeholder $consolePlaceholder)
+        $script:PrevBottom = $bottomKey
+        $script:FrameDrawn = $true; $script:DrawnKey = $Key; $script:DrawnW = $size.Width; $script:DrawnH = $size.Height
+    } else {
+        $script:PrevLeft = @(Update-BoxContent -Lines $LeftLines -Width $geo.ListWidth -TopRow 3 -Height $geo.PaneHeight -Left $geo.ContentX -Mode 'Start' -PrevLines $script:PrevLeft -Inset 1 -Colorize)
+        $script:PrevRight = @(Update-BoxContent -Lines $detailWrp -Width $geo.DetailWidth -TopRow 3 -Height $geo.PaneHeight -Left ($geo.ContentX + $geo.ListWidth + 1) -Mode 'Start' -PrevLines $script:PrevRight -Inset 1 -Colorize)
+        $script:PrevConsole = @(Update-BoxContent -Lines $script:LastOutput -Width $geo.ContentW -TopRow $geo.ConsoleTop -Height $geo.ConsoleH -Left $geo.ContentX -Mode 'End' -Placeholder $consolePlaceholder -PrevLines $script:PrevConsole -Inset 1 -Colorize)
+        if ($bottomKey -ne $script:PrevBottom) {
+            Update-BottomBarText -LeftText $BottomLeft -RightText $BottomRight -Width $geo.ContentW -Height $size.Height -Left $geo.ContentX
+            $script:PrevBottom = $bottomKey
+        }
+    }
+    # Park the (hidden) cursor on the always-blank last row so no
+    # caret is ever left blinking mid-frame between keypresses.
+    try { [Console]::SetCursorPosition(0, [Math]::Max(0, $size.Height - 1)) } catch { }
+    return $geo
+}
+
+Export-ModuleMember -Function @(
+    'Get-TuiSize', 'Truncate-Line', 'Get-PaneLayout', 'Write-FrameBox', 'Write-FrameBoxTop',
+    'Write-TitleBar', 'Write-BottomBar', 'Update-BottomBarText', 'Write-ConsolePane',
+    'Get-DisplayedRows', 'Update-BoxContent', 'Format-BoxLine', 'Wrap-TextLines',
+    'Get-ColorSegments', 'Limit-ColorSegments', 'Write-ColorizedRow', 'Format-ProgressLines',
+    'Wait-TuiSizeStable', 'ConvertTo-FrameGlyphs', 'Get-TuiGeometry', 'Draw-ThreePane',
+    'Add-TuiConsoleLine', 'Reset-TuiFrame', 'Set-TuiCursorVisible'
+)

@@ -30,5 +30,5 @@ function Assert-Test {
     }
 }
 
-# Pre-load shared frame primitives (pure helpers) for suites that need them.
-try { . (Join-Path $repoRoot 'tools\frame.ps1') } catch { }
+# Pre-load the vendored HELIX TUI engine (pure helpers) for suites that need them.
+try { Import-Module (Join-Path (Join-Path $repoRoot 'tools\HelixTui') 'HelixTui.psd1') -Force -DisableNameChecking } catch { }

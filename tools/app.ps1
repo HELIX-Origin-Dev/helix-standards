@@ -3,21 +3,27 @@
     HELIX Standards TUI — browse rules, skills, agent integrations, templates, and docs.
 
 .DESCRIPTION
-    Cross-platform (Windows, Linux, macOS) PowerShell TUI in the shared HELIX
-    three-pane design: framed title bar, actions list beside a DETAILS &
-    STATUS pane (file preview), CONSOLE tail below, framed hint bar.
-    Runs on PowerShell 7+
-    (all platforms) and Windows PowerShell 5.1. No Windows-only APIs are used;
-    opening files delegates to the OS default handler (open / xdg-open).
+    Cross-platform (Windows, Linux, macOS) PowerShell TUI built on the
+    importable HELIX TUI engine (vendored in tools\HelixTui, from
+    HELIX-Origin-Dev/helix-tui 0.1.0, MIT): framed title bar, actions
+    list beside a DETAILS & STATUS pane (file preview), CONSOLE tail
+    below, framed hint bar. The catalog is supplied as HELIX TUI items
+    (Label, Id = RelPath, Detail = preview, Action = open with the OS
+    default app) and Invoke-HelixTui owns the loop.
+    Runs on PowerShell 7+ (all platforms) and Windows PowerShell 5.1.
+    No Windows-only APIs are used; opening files delegates to the OS
+    default handler (open / xdg-open).
 
 .PARAMETER List
     Print the standards catalog grouped by category and exit.
 
 .PARAMETER Category
-    With -List, only list items in this category id (rules, skills, agents, templates, docs).
+    Only list items in this category id (rules, skills, agents, templates, docs).
+    Interactive mode honours it as the initial filter.
 
 .PARAMETER Search
-    With -List, only list items whose title, path, or category contains this text.
+    Only list items whose title, path, or category contains this text.
+    Interactive mode honours it as the initial filter.
 
 .PARAMETER Json
     With -List or -Version, emit structured JSON output.
@@ -48,9 +54,6 @@ $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-
-# ── Shared three-pane frame primitives (tools\frame.ps1) ──
-. (Join-Path $PSScriptRoot 'frame.ps1')
 
 function Get-StandardsVersion {
     $manifestPath = Join-Path $repoRoot 'plugin.json'
@@ -188,7 +191,7 @@ if ($List) {
 }
 
 
-# ── Interactive TUI (cross-platform console only) ───────────────────────────
+# ── Interactive TUI (HELIX TUI engine, item-driven) ─────────────────────────
 
 function Test-IsWindowsHost {
     if ($PSVersionTable.PSEdition -eq 'Core') { return [bool]$IsWindows }
@@ -200,272 +203,97 @@ function Test-IsMacHost {
     return $false
 }
 
-function Open-StandardsItem {
+function Join-RepoPath {
     param([string]$RelPath)
-    $fullPath = Join-Path $repoRoot ($RelPath -replace '/', '\')
-    if (-not (Test-Path -LiteralPath $fullPath)) { return }
-    if (Test-IsWindowsHost) {
-        Start-Process -FilePath $fullPath
-    } elseif (Test-IsMacHost) {
-        & open $fullPath
-    } elseif (Get-Command 'xdg-open' -ErrorAction SilentlyContinue) {
-        & xdg-open $fullPath
+    $fullPath = $repoRoot
+    foreach ($segment in ($RelPath -split '/')) {
+        if ($segment) { $fullPath = Join-Path $fullPath $segment }
     }
+    return $fullPath
 }
 
-
-function Read-TuiLine {
-    param([string]$Label)
-    Write-Host "  $Label" -NoNewline -ForegroundColor Cyan
-    $buffer = New-Object System.Text.StringBuilder
-    while ($true) {
-        $key = [Console]::ReadKey($true)
-        if ($key.Key -eq [ConsoleKey]::Enter) { Write-Host ''; return $buffer.ToString() }
-        if ($key.Key -eq [ConsoleKey]::Escape) { Write-Host ''; return $null }
-        if ($key.Key -eq [ConsoleKey]::Backspace) {
-            if ($buffer.Length -gt 0) {
-                [void]$buffer.Remove($buffer.Length - 1, 1)
-                Write-Host "`b `b" -NoNewline
-            }
-            continue
-        }
-        if (-not [char]::IsControl($key.KeyChar)) {
-            [void]$buffer.Append($key.KeyChar)
-            Write-Host $key.KeyChar -NoNewline
-        }
+function Open-StandardsItem {
+    param([string]$RelPath)
+    $fullPath = Join-RepoPath -RelPath $RelPath
+    if (-not (Test-Path -LiteralPath $fullPath)) { return "Missing file: $RelPath" }
+    if (Test-IsWindowsHost) {
+        Start-Process -FilePath $fullPath | Out-Null
+    } elseif (Test-IsMacHost) {
+        & open $fullPath | Out-Null
+    } elseif (Get-Command 'xdg-open' -ErrorAction SilentlyContinue) {
+        & xdg-open $fullPath | Out-Null
+    } else {
+        return "No opener available for: $RelPath"
     }
+    return "Opened $RelPath"
 }
 
 
 function Get-PreviewLines {
-    param([string]$RelPath, [int]$Count)
-    $fullPath = Join-Path $repoRoot ($RelPath -replace '/', '\')
+    param([string]$RelPath, [int]$Count = 40)
+    $fullPath = Join-RepoPath -RelPath $RelPath
     if (-not (Test-Path -LiteralPath $fullPath)) { return @('(missing file)') }
     $read = Get-Content -LiteralPath $fullPath -TotalCount $Count
     return @($read)
 }
-
-
-$catalogAll = Get-StandardsCatalog
-$glyphs = Get-TuiGlyphs
-$appTitle = "HS TUI v$appVersion"
 
 if ([Console]::IsInputRedirected) {
     Write-Host 'Interactive TUI requires a real console. Use -List for headless output.'
     exit 2
 }
 
-# App Manager three-pane pattern: draw frames once per view+size and
-# diff-update contents on navigation; hide the cursor while active.
-# No auto-maximize here (unlike App Manager): this tool runs in terminals
-# the user has already sized, and forcing maximize locks their display
-# config for no benefit — size-change handling below covers resizes.
-try { [Console]::CursorVisible = $false } catch { }
+$helixTuiManifest = Join-Path (Join-Path $PSScriptRoot 'HelixTui') 'HelixTui.psd1'
+if (-not (Test-Path -LiteralPath $helixTuiManifest)) {
+    throw "Vendored HELIX TUI module missing at $helixTuiManifest (source: HELIX-Origin-Dev/helix-tui powershell/HelixTui — copy it next to app.ps1)."
+}
+Import-Module $helixTuiManifest -Force -DisableNameChecking
 
-$view = 'dashboard'
-$activeCategory = $null
-$searchOverride = $null
-$dashboardCursor = 0
-$listCursor = 0
-$listFilter = ''
-$frameDrawn = $false
-$drawnView = ''
-$drawnW = 0
-$drawnH = 0
-$prevLeft = @()
-$prevRight = @()
-$prevConsole = @()
-$prevBottom = ''
-$lastOutputLines = @()
+Set-HelixTuiConfig -AppTitle "HS TUI v$appVersion" `
+    -BottomLeft '[Up/Dn] Navigate  [Enter] Open file  [Q] Quit' `
+    -BottomRight "PS $($PSVersionTable.PSVersion.Major).$($PSVersionTable.PSVersion.Minor)"
 
-try {
-while ($true) {
-    $size = Get-TuiSize
-    if ($frameDrawn -and ($size.Width -ne $drawnW -or $size.Height -ne $drawnH)) {
-        $size = Wait-TuiSizeStable
-        $frameDrawn = $false
+$catalogAll = Get-StandardsCatalog
+$categoryLabels = @{}
+foreach ($cat in $catalogAll.Categories) { $categoryLabels[$cat.Id] = $cat.Label }
+
+$interactiveItems = @($catalogAll.Items)
+if ($Category) {
+    $known = @($catalogAll.Categories | ForEach-Object { $_.Id })
+    if ($known -notcontains $Category) {
+        Write-Host "Unknown category '$Category'. Valid categories: $($known -join ', ')" -ForegroundColor Red
+        exit 2
     }
-    if ($size.Width -lt 60 -or $size.Height -lt 18) {
-        Clear-Host
-        Write-Host 'Terminal too small (minimum 60x18). Resize and press any key.'
-        $null = [Console]::ReadKey($true)
-        $frameDrawn = $false
-        continue
-    }
+    $interactiveItems = @($interactiveItems | Where-Object { $_.Category -eq $Category })
+}
+if ($Search) {
+    $interactiveItems = @($interactiveItems | Where-Object { "$($_.Category) $($_.Title) $($_.RelPath)" -like "*$Search*" })
+}
+if ($interactiveItems.Count -eq 0) {
+    Write-Host 'No catalog items match the requested filter.'
+    exit 2
+}
 
-    $marginX = 1
-    $contentX = $marginX
-    $contentW = [Math]::Max(10, $size.Width - (2 * $marginX))
-    $listWidth = [Math]::Max(28, [int]($contentW * 0.38))
-    $detailWidth = $contentW - $listWidth - 1
-    $layout = Get-PaneLayout $size.Height
-    $paneHeight = $layout.UpperH
-    $pageSize = [Math]::Max(1, $paneHeight - 2)
-    $envText = "PS $($PSVersionTable.PSVersion.Major).$($PSVersionTable.PSVersion.Minor) | READY"
-
-    if ($view -eq 'dashboard') {
-        $menuItems = @()
-        foreach ($cat in $catalogAll.Categories) {
-            $count = @($catalogAll.Items | Where-Object { $_.Category -eq $cat.Id }).Count
-            $menuItems += [pscustomobject]@{ Id = $cat.Id; Label = "$($cat.Label) ($count)"; Category = $cat }
-        }
-        if ($dashboardCursor -ge $menuItems.Count) { $dashboardCursor = $menuItems.Count - 1 }
-        if ($dashboardCursor -lt 0) { $dashboardCursor = 0 }
-        $visible = @()
-        $startIdx = [Math]::Min($dashboardCursor, [Math]::Max(0, $menuItems.Count - $pageSize))
-        for ($i = $startIdx; $i -lt [Math]::Min($menuItems.Count, $startIdx + $pageSize); $i++) {
-            $mark = if ($i -eq $dashboardCursor) { '> ' } else { '  ' }
-            $visible += "$mark$($menuItems[$i].Label)"
-        }
-        $selected = $menuItems[$dashboardCursor]
-        $detail = @(
-            'HELIX Origin standards catalog',
-            '',
-            "Items: $($catalogAll.Items.Count) across $($catalogAll.Categories.Count) categories",
-            "Version: $appVersion (plugin.json)",
-            '',
-            "Selected: $($selected.Label)",
-            '',
-            'Enter opens the category. In a list:',
-            '  Enter  open file with the OS default app',
-            '  /      filter items by title/path',
-            '  Esc    back to Dashboard',
-            '',
-            'Agent Integrations lists the distribution',
-            'templates for major coding agents.'
-        )
-        $viewKey = 'dashboard'
-        $leftTitleV = 'ACTIONS'
-        $bottomLeftV = '[Up/Dn] Navigate  [Enter] Open  [/] Search all  [Q] Quit'
-        $bottomRightV = 'Dashboard'
-    } else {
-        $sourceItems = if ($searchOverride) { @($searchOverride) } else { @($catalogAll.Items | Where-Object { $_.Category -eq $activeCategory.Id }) }
-        if ($listFilter) {
-            $sourceItems = @($sourceItems | Where-Object { "$($_.Title) $($_.RelPath)" -like "*$listFilter*" })
-        }
-        if ($listCursor -ge $sourceItems.Count) { $listCursor = [Math]::Max(0, $sourceItems.Count - 1) }
-        if ($listCursor -lt 0) { $listCursor = 0 }
-        $startIdx = [Math]::Min($listCursor, [Math]::Max(0, $sourceItems.Count - $pageSize))
-        $visible = @()
-        for ($i = $startIdx; $i -lt [Math]::Min($sourceItems.Count, $startIdx + $pageSize); $i++) {
-            $mark = if ($i -eq $listCursor) { '> ' } else { '  ' }
-            $visible += "$mark$($sourceItems[$i].Title)"
-        }
-        if ($sourceItems.Count -eq 0) { $visible += '  (no items)' }
-        $filterText = if ($listFilter) { "Filter: $listFilter" } else { "Items: $($sourceItems.Count)" }
-        $detail = @($filterText, '')
-        if ($sourceItems.Count -gt 0) {
-            $current = $sourceItems[$listCursor]
-            $detail += @($current.RelPath, '')
-            $detail += @(Get-PreviewLines -RelPath $current.RelPath -Count ([Math]::Max(5, $paneHeight - 6)))
-        } else {
-            $detail += @('No items match.')
-        }
-        $viewKey = "list|$($activeCategory.Id)|$listFilter"
-        $leftTitleV = $activeCategory.Label
-        $bottomLeftV = '[Up/Dn] Navigate  [Enter] Open file  [/] Filter  [Esc] Back'
-        $bottomRightV = $activeCategory.Label
-    }
-
-    $detailWrp = @(Wrap-TextLines -Lines $detail -Width ([Math]::Max(10, $detailWidth - 4)))
-    $needsFull = (-not $frameDrawn) -or ($drawnView -ne $viewKey) -or ($size.Width -ne $drawnW) -or ($size.Height -ne $drawnH)
-    if ($needsFull) {
-        Clear-Host
-        Write-TitleBar -Text "$appTitle - $view" -RightText $envText -Width $contentW -Glyphs $glyphs -Left $contentX
-        Write-FrameBox -Title $leftTitleV -Lines $visible -Width $listWidth -Height $paneHeight -Left $contentX -Glyphs $glyphs -BorderColor ([ConsoleColor]::Cyan) -Inset 1 -Colorize
-        Write-FrameBox -Title 'DETAILS & STATUS' -Lines $detailWrp -Width $detailWidth -Height $paneHeight -Left ($contentX + $listWidth + 1) -Glyphs $glyphs -BorderColor ([ConsoleColor]::Gray) -Inset 1 -Colorize
-        Write-ConsolePane -Lines $lastOutputLines -Width $contentW -Top $layout.ConsoleTop -Height $layout.ConsoleH -Title 'CONSOLE' -Glyphs $glyphs -Inset 1 -Left $contentX -Colorize
-        Write-BottomBar -LeftText $bottomLeftV -RightText $bottomRightV -Width $contentW -Height $size.Height -Glyphs $glyphs -Left $contentX
-        $prevLeft = @(Get-DisplayedRows -Lines $visible -InnerH ([Math]::Max(0, $paneHeight - 2)) -Mode 'Start')
-        $prevRight = @(Get-DisplayedRows -Lines $detailWrp -InnerH ([Math]::Max(0, $paneHeight - 2)) -Mode 'Start')
-        $prevConsole = @(Get-DisplayedRows -Lines $lastOutputLines -InnerH ([Math]::Max(0, $layout.ConsoleH - 2)) -Mode 'End' -Placeholder '(no output yet — run an action)')
-        $prevBottom = "$bottomLeftV|$bottomRightV"
-        $frameDrawn = $true; $drawnView = $viewKey; $drawnW = $size.Width; $drawnH = $size.Height
-    } else {
-        $prevLeft = @(Update-BoxContent -Lines $visible -Width $listWidth -TopRow 3 -Height $paneHeight -Left $contentX -Mode 'Start' -PrevLines $prevLeft -Inset 1 -Colorize)
-        $prevRight = @(Update-BoxContent -Lines $detailWrp -Width $detailWidth -TopRow 3 -Height $paneHeight -Left ($contentX + $listWidth + 1) -Mode 'Start' -PrevLines $prevRight -Inset 1 -Colorize)
-        $prevConsole = @(Update-BoxContent -Lines $lastOutputLines -Width $contentW -TopRow $layout.ConsoleTop -Height $layout.ConsoleH -Left $contentX -Mode 'End' -Placeholder '(no output yet — run an action)' -PrevLines $prevConsole -Inset 1 -Colorize)
-        if ("$bottomLeftV|$bottomRightV" -ne $prevBottom) {
-            Update-BottomBarText -LeftText $bottomLeftV -RightText $bottomRightV -Width $contentW -Height $size.Height -Left $contentX
-            $prevBottom = "$bottomLeftV|$bottomRightV"
-        }
-    }
-
-    $key = [Console]::ReadKey($true)
-    if ($view -eq 'dashboard') {
-        switch ($key.Key) {
-            ([ConsoleKey]::UpArrow)   { $dashboardCursor = [Math]::Max(0, $dashboardCursor - 1) }
-            ([ConsoleKey]::DownArrow) { $dashboardCursor = [Math]::Min($menuItems.Count - 1, $dashboardCursor + 1) }
-            ([ConsoleKey]::PageUp)     { $dashboardCursor = [Math]::Max(0, $dashboardCursor - $pageSize) }
-            ([ConsoleKey]::PageDown)   { $dashboardCursor = [Math]::Min($menuItems.Count - 1, $dashboardCursor + $pageSize) }
-            ([ConsoleKey]::LeftArrow)  { $dashboardCursor = [Math]::Max(0, $dashboardCursor - $pageSize) }
-            ([ConsoleKey]::RightArrow) { $dashboardCursor = [Math]::Min($menuItems.Count - 1, $dashboardCursor + $pageSize) }
-            ([ConsoleKey]::Home)       { $dashboardCursor = 0 }
-            ([ConsoleKey]::End)        { $dashboardCursor = $menuItems.Count - 1 }
-            ([ConsoleKey]::Enter)      { $activeCategory = $menuItems[$dashboardCursor].Category; $searchOverride = $null; $listFilter = ''; $listCursor = 0; $view = 'list' }
-            ([ConsoleKey]::Escape)     { Clear-Host; return }
-            default {
-                if ($key.KeyChar -eq 'q' -or $key.KeyChar -eq 'Q') { Clear-Host; return }
-                if ($key.KeyChar -eq '/') {
-                    $frameDrawn = $false
-                    $query = Read-TuiLine -Label 'Search all items:'
-                    if ($query) {
-                        $found = @($catalogAll.Items | Where-Object { "$($_.Title) $($_.RelPath) $($_.Category)" -like "*$query*" })
-                        $lastOutputLines += "Search: $query - $($found.Count) item(s)"
-                        if ($lastOutputLines.Count -gt 60) { $lastOutputLines = @($lastOutputLines[($lastOutputLines.Count - 60)..($lastOutputLines.Count - 1)]) }
-                        if ($found.Count -gt 0) {
-                            $activeCategory = [pscustomobject]@{ Id = 'search'; Label = "Search: $query" }
-                            $searchOverride = $found
-                            $listFilter = ''
-                            $listCursor = 0
-                            $view = 'list'
-                        }
-                    }
-                }
-            }
-        }
-        continue
-    }
-
-    switch ($key.Key) {
-        ([ConsoleKey]::UpArrow)   { $listCursor = [Math]::Max(0, $listCursor - 1) }
-        ([ConsoleKey]::DownArrow) { $listCursor = [Math]::Min([Math]::Max(0, $sourceItems.Count - 1), $listCursor + 1) }
-        ([ConsoleKey]::PageUp)     { $listCursor = [Math]::Max(0, $listCursor - $pageSize) }
-        ([ConsoleKey]::PageDown)   { $listCursor = [Math]::Min([Math]::Max(0, $sourceItems.Count - 1), $listCursor + $pageSize) }
-        ([ConsoleKey]::LeftArrow)  { $listCursor = [Math]::Max(0, $listCursor - $pageSize) }
-        ([ConsoleKey]::RightArrow) { $listCursor = [Math]::Min([Math]::Max(0, $sourceItems.Count - 1), $listCursor + $pageSize) }
-        ([ConsoleKey]::Home)       { $listCursor = 0 }
-        ([ConsoleKey]::End)        { $listCursor = [Math]::Max(0, $sourceItems.Count - 1) }
-        ([ConsoleKey]::Enter)      {
-            if ($sourceItems.Count -gt 0) {
-                $openRel = $sourceItems[$listCursor].RelPath
-                Open-StandardsItem -RelPath $openRel
-                $lastOutputLines += "Opened: $openRel"
-                if ($lastOutputLines.Count -gt 60) { $lastOutputLines = @($lastOutputLines[($lastOutputLines.Count - 60)..($lastOutputLines.Count - 1)]) }
-            }
-        }
-        ([ConsoleKey]::Escape)     { $view = 'dashboard' }
-        default {
-            if ($key.KeyChar -eq '/') {
-                $frameDrawn = $false
-                $query = Read-TuiLine -Label 'Filter:'
-                if ($null -ne $query) { $listFilter = $query; $listCursor = 0; $lastOutputLines += "Filter: $query" }
-            }
+$tuiItems = foreach ($item in $interactiveItems) {
+    $detail = @(
+        [string]$categoryLabels[$item.Category]
+        [string]$item.RelPath
+        ''
+    ) + @(Get-PreviewLines -RelPath $item.RelPath)
+    @{
+        Id     = [string]$item.RelPath
+        Label  = [string]$item.Title
+        Detail = $detail
+        Action = {
+            param($selectedItem)
+            Open-StandardsItem -RelPath ([string]$selectedItem.Id)
         }
     }
 }
-} catch {
-    $errText = ($_ | Out-String)
-    $logPath = Join-Path $PSScriptRoot 'logs\helix-standards-tui.log'
-    try { $null = New-Item -ItemType Directory -Path (Split-Path -Parent $logPath) -Force; $nl = [Environment]::NewLine; ('[' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ']' + $nl + $errText + $nl + '---' + $nl) | Out-File -LiteralPath $logPath -Append -Encoding utf8 } catch { }
-    try { [Console]::CursorVisible = $true } catch { }
-    Clear-Host
-    Write-Host 'HELIX STANDARDS TUI — crashed. Error:' -ForegroundColor Red
-    Write-Host $errText -ForegroundColor Yellow
-    Write-Host "Full error logged to: $logPath" -ForegroundColor Gray
-    Write-Host 'Press any key to exit...'
-    try { $null = [Console]::ReadKey($true) } catch { }
-    exit 1
-} finally {
-    try { [Console]::CursorVisible = $true } catch { }
+
+$lastSelected = Invoke-HelixTui -Items $tuiItems
+Clear-Host
+if ($lastSelected) {
+    Write-Host "HELIX Standards TUI exited. Last selected: $($lastSelected.Label) [$($lastSelected.Id)]"
+} else {
+    Write-Host 'HELIX Standards TUI exited with no selection.'
 }

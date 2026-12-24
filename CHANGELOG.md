@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **Standards TUI rewritten on the importable HELIX TUI engine:** `tools/app.ps1` is rebuilt from scratch on HELIX TUI 0.1.0 (vendored in `tools/HelixTui/` from HELIX-Origin-Dev/helix-tui, MIT) — the catalog is supplied as item-driven entries (`Invoke-HelixTui`: Label, RelPath Id, file-preview Detail, open-with-OS-handler Action) and the engine owns the loop, frame rendering, and console pane. The hand-copied `tools/frame.ps1` primitives are deleted; headless `-List`/`-Category`/`-Search`/`-Json`/`-Version` modes and the JSON catalog shape are unchanged, and `-Category`/`-Search` now also pre-filter the interactive list. Test suites updated to the HELIX TUI glyph standard (54/54 pass on pwsh 7; PS 5.1 smoke-verified).
+
 ## [0.4.0] - 2026-12-23
 
 ### Added
