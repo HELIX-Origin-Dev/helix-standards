@@ -16,13 +16,14 @@ weight: 6
   - `MAJOR`: breaking changes after `1.0.0`
   - `MINOR`: backwards-compatible new features or architectural enhancements
   - `PATCH`: backwards-compatible bug fixes or visual/icon patches
-- **Auto-Rendered Release Notes:** Release notes are **automatically rendered and published by each repository's `release.yml` workflow** directly from the tagged `CHANGELOG.md` section (`## [x.y.z] - YYYY-MM-DD`). An optional opening summary paragraph is lifted into the release blockquote, and standard `### Added`/`Changed`/`Fixed`/`Security`/`Deprecated`/`Removed`/`Breaking changes` subsections map into the standardized emoji-headed sections (`📊 Release at a glance`, `🔎 What changed`, `🧭 Upgrade and action required`, `✅ Verification`, `🔗 Links`, `🙏 Thanks`) — no separate release-notes files or manual `Highlights` blocks (`skills/release-notes/references/release-notes.md` documents the `CHANGELOG.md` input contract and all three per-type layouts):
+- **Auto-Rendered Release Notes:** Release notes are **automatically rendered and published by each repository's `release.yml` workflow** directly from the tagged `CHANGELOG.md` section (`## [x.y.z] - YYYY-MM-DD`) into the single org template (no duplicated title heading; the opening blockquote is a real one-line summary derived from the changelog section; standard `### Added`/`Changed`/`Fixed`/`Security`/`Deprecated`/`Removed`/`Breaking changes` subsections map into the standardized emoji-headed sections (`📊 Release at a glance`, `🔎 What changed`, `🧭 Upgrade and action required`, `✅ Verification`, `🔗 Links`, `🙏 Thanks`) — no separate release-notes files or manual `Highlights` blocks (`skills/release-notes/references/release-notes.md` documents the `CHANGELOG.md` input contract and the single template):
 
-| Release type | Verification (`Platform assets`) | Bottom platform slots & backup scan |
+| Release type | Verification (`Platform assets`) | Asset table & backup scan |
 |---|---|---|
-| **`electron`** | `see slots below` (per-platform packaging runners) | 6 preset arch slots (`windows-x64`/`windows-arm64`, `linux-x64`/`linux-arm64`, `macos-x64`/`macos-arm64`) + hourly `release-scan.yml` |
-| **`powershell`** | `see slot below` (Windows zip + PS 5.1/7+ check) | 1 preset slot (`windows-x64`) + hourly `release-scan.yml` |
-| **`no-asset`** | `n/a` (notes-only release by design) | No bottom slots and no `release-scan.yml` |
+| **`tauri`** | `see table below` (lab Test Matrix build + per-platform attach jobs) | One conditional `## 📦 Assets` table (per-arch slots inside) + hourly `release-scan.yml` backfills missing arches |
+| **`electron`** | `see table below` (per-platform packaging jobs) | One conditional `## 📦 Assets` table (per-arch slots inside) + hourly `release-scan.yml` |
+| **`powershell`** | `see table below` (Windows zip + PS 5.1/7+ check) | One conditional `## 📦 Assets` table (`windows-x64` row) + hourly `release-scan.yml` |
+| **`no-asset`** | `n/a` (notes-only release by design) | No asset table and no `release-scan.yml` |
 
 ```mermaid
 flowchart LR

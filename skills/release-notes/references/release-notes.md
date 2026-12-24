@@ -1,6 +1,6 @@
 # Release Notes Reference (Auto-Rendered by `release.yml`)
 
-> **Release notes are automatically rendered and published by each repository's `release.yml` workflow** (canonical templates in `helix-test-lab/templates/release/<type>/release.yml`). `CHANGELOG.md` is the single source of truth — never hand-author separate release-notes files or manual `## ✨ Highlights` blocks.
+> **Release notes are automatically rendered and published by each repository's `release.yml` workflow** (canonical single template in `helix-test-lab/templates/release/release-notes-template.md`). `CHANGELOG.md` is the single source of truth — never hand-author separate release-notes files or manual `## ✨ Highlights` blocks.
 
 ## 1. `CHANGELOG.md` Input Contract
 
@@ -31,71 +31,58 @@ Supported subsection headings (mapped automatically to emoji headings by `releas
 - `### Removed` → `### 🗑 Removed`
 - `### Breaking changes` → `### ⚠️ Breaking changes`
 
-## 2. Per-Release-Type Auto-Rendered Output Formats
+## 2. Auto-Rendered Output Format (single template for all types)
 
-All three repository release templates in `helix-test-lab/templates/release/<type>/release.yml` share the same core sections (no `## ✨ Highlights` block):
+There is ONE release-notes template for every project type (`helix-test-lab/templates/release/release-notes-template.md` — the canonical spec). Every repository's `release.yml` renders the same core sections (no `## ✨ Highlights` block, no duplicated title heading — GitHub already displays the release title):
 
-- `# 🎉 <Display Name> <tag>`
-- `> <Opening summary paragraph from CHANGELOG.md, or fallback summary>`
+- `> <one-line summary derived from the CHANGELOG.md section: leading blockquote, else first bullet, else first prose line; sentence-truncated, never a placeholder pointer>`
 - `## 📊 Release at a glance` (`Version`, `Released`, `Previous version`, `Bump`, `Reason`, `Comparison`)
 - `## 🔎 What changed` (emoji-mapped `CHANGELOG.md` subsections with unwrapped lines)
 - `## 🧭 Upgrade and action required`
 - `## ✅ Verification`
 - `## 🔗 Links` (`Comparison`, `Changelog`)
 - `## 🙏 Thanks`
+- `## 📦 Assets` — **conditional:** present only for types that ship assets; asset-free types omit it entirely. One single organized table (`Platform | Arch | Format | File`) with per-arch slot markers inside the table body; skipped/failed assets keep a manual-build row per missing format.
 
-The Upgrade row, Verification `Platform assets` row, and bottom slot sections differ by release type:
+The Upgrade row, Verification `Platform assets` row, and asset-table rows differ by release type:
 
-| Release type | Template | Upgrade & Verification (`Platform assets`) | Bottom platform slots & backup scan |
+| Release type | Template | Upgrade & Verification (`Platform assets`) | Asset table & backup scan |
 |---|---|---|---|
-| **`electron`** | `templates/release/electron/release.yml` | Upgrade points to per-platform slots below; Verification: `Platform assets \| see slots below \| Attached by the standalone packaging runners, each verifying its own build` | **3 headings, 6 preset arch slots:** `## 🪟 Windows builds` (`windows-x64`, `windows-arm64`), `## 🐧 Linux builds` (`linux-x64`, `linux-arm64`), `## 🍎 macOS builds` (`macos-x64`, `macos-arm64`); hourly `release-scan.yml` backfills missing legs |
-| **`powershell`** | `templates/release/powershell/release.yml` | Upgrade points to the slot at the bottom; Verification: `Platform assets \| see slot below \| Attached by the packaging runner, verifying its own build` | **1 heading, 1 preset slot:** `## 🪟 Windows builds` (`windows-x64` filled with zip filename + `SHA256SUMS.txt` alongside PS 5.1/7+ suite check); hourly `release-scan.yml` backfills if missing |
-| **`no-asset`** | `templates/release/no-asset/release.yml` | Upgrade: `Install <tag> \| See What changed below`; Verification: `Platform assets \| n/a \| No-asset release by design (see the repository)` | **No bottom slots** and **no `release-scan.yml`** (notes-only publish) |
+| **`tauri`** | `templates/release/tauri/release.yml` (live apps run the lab-mediated form: single lab Test Matrix call, one runner per platform, only missing arches built) | Upgrade points to the asset table below; Verification: `Platform assets \| see table below \| Attached via the lab Test Matrix build and per-platform attach jobs, each verifying its own assets` | **One `## 📦 Assets` table:** Windows/Linux/macOS per-arch rows + Android (`apk/aab`) + iOS (`ipa`) where shipped; hourly `release-scan.yml` backfills missing arches |
+| **`electron`** | `templates/release/electron/release.yml` | Upgrade points to the asset table below; Verification: `Platform assets \| see table below \| Attached by the per-platform packaging jobs, each verifying its own build` | **One `## 📦 Assets` table:** Windows/Linux/macOS per-arch rows; hourly `release-scan.yml` backfills missing arches |
+| **`powershell`** | `templates/release/powershell/release.yml` | Upgrade points to the asset table below; Verification: `Platform assets \| see table below \| Attached by the packaging runner, verifying its own build` | **One `## 📦 Assets` table** with the `windows-x64` zip row (+ `SHA256SUMS.txt` alongside PS 5.1/7+ suite check); hourly `release-scan.yml` backfills if missing |
+| **`no-asset`** | `templates/release/no-asset/release.yml` | Upgrade: `Install <tag> \| See What changed below`; Verification: `Platform assets \| n/a \| No-asset release by design (see the repository)` | **No asset table** and **no `release-scan.yml`** (notes-only publish) |
 
 ### Slot Marker Layout (Asset Types)
 
-Each preset block on `electron` and `powershell` opens with a pending marker and is replaced in place by the owning packaging job (or `release-scan.yml`) with attached filenames (or a manual source-build notice on zero-step capacity skips) without touching other slots:
+The single asset table opens with a pending row per slot, replaced in place by the owning packaging job (or `release-scan.yml`) with attached filenames — or, for skipped/failed assets, one manual-build row per missing format — without touching other slots:
 
 ```markdown
-<!-- Electron example (6 slots across Windows / Linux / macOS) -->
-## 🪟 Windows builds
+## 📦 Assets
 
+| Platform | Arch | Format | File |
+|---|---|---|---|
 <!-- slot:windows-x64 -->
-**x64**: *`Pending package upload.`*
+| Windows | x64 | *Pending package upload.* | |
 <!-- /slot:windows-x64 -->
-
 <!-- slot:windows-arm64 -->
-**arm64**: *`Pending package upload.`*
+| Windows | arm64 | *Pending package upload.* | |
 <!-- /slot:windows-arm64 -->
-
-## 🐧 Linux builds
-
 <!-- slot:linux-x64 -->
-**x64**: *`Pending package upload.`*
+| Linux | x64 | *Pending package upload.* | |
 <!-- /slot:linux-x64 -->
-
 <!-- slot:linux-arm64 -->
-**arm64**: *`Pending package upload.`*
+| Linux | arm64 | *Pending package upload.* | |
 <!-- /slot:linux-arm64 -->
-
-## 🍎 macOS builds
-
 <!-- slot:macos-x64 -->
-**x64**: *`Pending package upload.`*
+| macOS | x64 | *Pending package upload.* | |
 <!-- /slot:macos-x64 -->
-
 <!-- slot:macos-arm64 -->
-**arm64**: *`Pending package upload.`*
+| macOS | arm64 | *Pending package upload.* | |
 <!-- /slot:macos-arm64 -->
-```
-
-```markdown
-<!-- PowerShell example (1 slot) -->
-## 🪟 Windows builds
-
-<!-- slot:windows-x64 -->
-**x64**: *`Pending package upload.`*
-<!-- /slot:windows-x64 -->
+<!-- slot:android-apk -->
+| Android | apk/aab | *Pending package upload.* | |
+<!-- /slot:android-apk -->
 ```
 
 <!-- Keep CHANGELOG.md sections free of secrets, webhook URLs, local machine paths, or fabricated claims. -->
