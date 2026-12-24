@@ -6,9 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-24
+
 ### Changed
 
 - **Standards TUI rewritten on the importable HELIX TUI engine:** `tools/app.ps1` is rebuilt from scratch on HELIX TUI 0.1.0 (vendored in `tools/HelixTui/` from HELIX-Origin-Dev/helix-tui, MIT) — the catalog is supplied as item-driven entries (`Invoke-HelixTui`: Label, RelPath Id, file-preview Detail, open-with-OS-handler Action) and the engine owns the loop, frame rendering, and console pane. The hand-copied `tools/frame.ps1` primitives are deleted; headless `-List`/`-Category`/`-Search`/`-Json`/`-Version` modes and the JSON catalog shape are unchanged, and `-Category`/`-Search` now also pre-filter the interactive list. Test suites updated to the HELIX TUI glyph standard (54/54 pass on pwsh 7; PS 5.1 smoke-verified).
+- **Release-notes standard consolidated to ONE template:** the per-type notes templates collapse into a single format (no duplicated title H1, the opening blockquote line is a real derived one-line summary, assets render as one conditional `## 📦 Assets` table with slot markers kept as the machine channel and manual-build rows per missing format); the release-notes skill reference and its portal mirror are rewritten to the single-template spec.
+- **Warnings-as-errors and mobile/target standards fixes:** the primary Coding standards now state warnings are errors (gates fail on warnings, fix at source, documented last-resort handling only for upstream/generated warnings), and the Tauri skill's mobile guidance is corrected (Android/iOS share one `mobile` module while hooks are identical; app binaries live in `src-tauri/target/<channel>`, never a redirected target dir).
+
+### Fixed
+
+- **CI smoke test:** the standards TUI smoke step asserted the git-gh-ops catalog entry by its prettified display Title, which never matches; it now asserts the stable `skills/git-gh-ops/SKILL.md` RelPath (CI green on Windows + Linux).
 
 ## [0.4.0] - 2026-12-23
 
