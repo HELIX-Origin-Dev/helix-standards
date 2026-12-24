@@ -53,7 +53,7 @@ jobs:
           $json = & ./tools/app.ps1 -List -Json | ConvertFrom-Json
           if (@($json.Items).Count -lt 10) { throw 'TUI catalog too small' }
           if (-not @($json.Items | Where-Object { $_.Category -eq 'agents' })) { throw 'Agent integrations missing from TUI catalog' }
-          if (-not @($json.Items | Where-Object { $_.Title -eq 'git-gh-ops' })) { throw 'git-gh-ops skill missing from TUI catalog' }
+          if (-not @($json.Items | Where-Object { $_.RelPath -eq 'skills/git-gh-ops/SKILL.md' })) { throw 'git-gh-ops skill missing from TUI catalog' }
           & ./tools/app.ps1 -Version
 
       - name: Validate PowerShell installer (Windows)
