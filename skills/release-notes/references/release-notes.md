@@ -1,6 +1,6 @@
 # Release Notes Reference (Auto-Rendered by `release.yml`)
 
-> **Release notes are automatically rendered and published by each repository's `release.yml` workflow** (canonical single template in `helix-test-lab/templates/release/release-notes-template.md`). `CHANGELOG.md` is the single source of truth — never hand-author separate release-notes files or manual `## ✨ Highlights` blocks.
+> **Release notes are automatically rendered and published by each repository's `release.yml` workflow** (canonical single template in `helix-forge/templates/release/release-notes-template.md`). `CHANGELOG.md` is the single source of truth — never hand-author separate release-notes files or manual `## ✨ Highlights` blocks.
 
 ## 1. `CHANGELOG.md` Input Contract
 
@@ -33,7 +33,7 @@ Supported subsection headings (mapped automatically to emoji headings by `releas
 
 ## 2. Auto-Rendered Output Format (single template for all types)
 
-There is ONE release-notes template for every project type (`helix-test-lab/templates/release/release-notes-template.md` — the canonical spec). Every repository's `release.yml` renders the same core sections (no `## ✨ Highlights` block, no duplicated title heading — GitHub already displays the release title):
+There is ONE release-notes template for every project type (`helix-forge/templates/release/release-notes-template.md` — the canonical spec). Every repository's `release.yml` renders the same core sections (no `## ✨ Highlights` block, no duplicated title heading — GitHub already displays the release title):
 
 - `> <one-line summary derived from the CHANGELOG.md section: leading blockquote, else first bullet, else first prose line; sentence-truncated, never a placeholder pointer>`
 - `## 📊 Release at a glance` (`Version`, `Released`, `Previous version`, `Bump`, `Reason`, `Comparison`)
