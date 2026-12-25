@@ -16,7 +16,8 @@
  * would change under it, and the per-repo format-fix workflow opens +
  * auto-merges formatter-only PRs.
  *
- * Usage: node scripts/format-md.mjs [file|dir ...]
+ * Usage: node scripts/format-md.mjs [--check] [file|dir ...]
+ *   --check  report files that would change and exit 1, writing nothing.
  * Defaults to every *.md in the repo root (the cwd's repo when run
  * from lab scripts is the lab itself; per-repo copies default to
  * their own root). Skips node_modules, .git, dist, target, out.
@@ -115,7 +116,9 @@ function main() {
   // Per-repo copies live in <repo>/scripts/, so the repo root is one
   // level up; the lab canonical copy lives in <lab>/scripts/ likewise.
   const repoRoot = path.resolve(scriptDir, '..');
-  const targets = process.argv.slice(2).map((arg) => path.resolve(repoRoot, arg));
+  const args = process.argv.slice(2);
+  const checkOnly = args.includes('--check');
+  const targets = args.filter((arg) => arg !== '--check').map((arg) => path.resolve(repoRoot, arg));
   const files = [];
   for (const target of targets.length ? targets : [repoRoot]) collect(target, files);
 
@@ -124,10 +127,18 @@ function main() {
     const before = fs.readFileSync(file, 'utf8');
     const after = unwrapMarkdown(before);
     if (after !== before) {
-      fs.writeFileSync(file, after);
       changed++;
-      console.log(`unwrapped ${path.relative(repoRoot, file)}`);
+      if (checkOnly) {
+        console.log(`would unwrap ${path.relative(repoRoot, file)}`);
+      } else {
+        fs.writeFileSync(file, after);
+        console.log(`unwrapped ${path.relative(repoRoot, file)}`);
+      }
     }
+  }
+  if (checkOnly) {
+    console.log(`format-md: ${changed}/${files.length} files would be updated`);
+    process.exit(changed ? 1 : 0);
   }
   console.log(`format-md: ${changed}/${files.length} files updated`);
 }

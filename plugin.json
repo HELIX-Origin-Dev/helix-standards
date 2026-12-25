@@ -11,7 +11,7 @@
   "homepage": "https://helix-standards.helix-origin.club/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/HELIX-Origin-Dev/helix-standards.git"
+    "url": "https://github.com/HELIX-Origin-Dev/HELIX-Standards.git"
   },
   "suggestedPrompts": [
     "Verify local changes and check git/gh hygiene before committing",

@@ -15,13 +15,13 @@ Clone the repository directly into your Antigravity plugins folder so updating l
 **Windows (PowerShell):**
 
 ```powershell
-git clone https://github.com/HELIX-Origin-Dev/helix-standards.git "$env:USERPROFILE\.gemini\config\plugins\helix-standards"
+git clone https://github.com/HELIX-Origin-Dev/HELIX-Standards.git "$env:USERPROFILE\.gemini\config\plugins\helix-standards"
 ```
 
 **macOS / Linux:**
 
 ```bash
-git clone https://github.com/HELIX-Origin-Dev/helix-standards.git "${HOME}/.gemini/config/plugins/helix-standards"
+git clone https://github.com/HELIX-Origin-Dev/HELIX-Standards.git "${HOME}/.gemini/config/plugins/helix-standards"
 ```
 
 ## Option 2: Clone Anywhere & Run Installer Scripts

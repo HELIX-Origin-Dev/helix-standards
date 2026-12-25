@@ -27,6 +27,7 @@ function Get-HelixTuiDefaults {
         BottomLeft         = '[Up/Down] Select  [Enter] Run  [Q] Quit'
         BottomRight        = ''
         Items              = @()
+        ElevateAction      = $null
     }
 }
 
@@ -78,7 +79,12 @@ function Set-HelixTuiConfig {
         # Entries for Invoke-HelixTui: hashtables/objects with
         # Label (required), Id, Detail (string or string[]), and an
         # optional Action scriptblock invoked on Enter.
-        [object[]]$Items
+        [object[]]$Items,
+
+        # Optional scriptblock invoked when the user presses [E]
+        # (on-demand elevation/relaunch hook, e.g. relaunch elevated).
+        # Invoked with no arguments; string results go to the console pane.
+        [scriptblock]$ElevateAction
     )
 
     $null = Get-HelixTuiConfig
@@ -114,6 +120,7 @@ function Set-HelixTuiConfig {
     if ($PSBoundParameters.ContainsKey('BottomLeft')) { $global:HelixTuiConfig['BottomLeft'] = $BottomLeft }
     if ($PSBoundParameters.ContainsKey('BottomRight')) { $global:HelixTuiConfig['BottomRight'] = $BottomRight }
     if ($PSBoundParameters.ContainsKey('Items')) { $global:HelixTuiConfig['Items'] = @($Items) }
+    if ($PSBoundParameters.ContainsKey('ElevateAction')) { $global:HelixTuiConfig['ElevateAction'] = $ElevateAction }
     return Get-HelixTuiConfig
 }
 

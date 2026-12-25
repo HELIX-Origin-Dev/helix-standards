@@ -90,19 +90,60 @@ function Invoke-HelixTui {
     }
 
     $selected = 0
+    $scrollOffset = 0
+    # Virtual terminal processing + alternate screen buffer.
+    # Microsoft Learn (Console Virtual Terminal Sequences): WT
+    # enables ENABLE_VIRTUAL_TERMINAL_PROCESSING by default for
+    # launched processes; classic conhost does not, so ANSI/alt-
+    # buffer sequences are inert there until enabled explicitly
+    # (supported since Windows 10 RS2). Enable best-effort here,
+    # restore the original mode on exit; use the alt buffer
+    # wherever VT is available (WT, or conhost after enabling).
+    # Ctrl+C is captured as input (TreatControlCAsInput) so the
+    # loop can quit cleanly instead of the host breaking the
+    # pipeline. Depth-counted so nested menus share one alt buffer.
+    $previousConsoleMode = Enable-TuiVirtualTerminal
+    $previousTreatControlC = [Console]::TreatControlCAsInput
+    [Console]::TreatControlCAsInput = $true
+    $useAltBuffer = ($null -ne $previousConsoleMode) -or (-not [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable('WT_SESSION')))
+    if ($useAltBuffer) {
+        $altDepthVar = Get-Variable -Name 'HelixTuiAltDepth' -Scope Script -ErrorAction SilentlyContinue
+        if ($null -eq $altDepthVar -or $null -eq $altDepthVar.Value) { $script:HelixTuiAltDepth = 0 }
+        if ($script:HelixTuiAltDepth -eq 0) {
+            try { [Console]::Write("$([char]27)[?1049h") } catch { }
+        }
+        $script:HelixTuiAltDepth++
+    }
     try {
     while ($true) {
-        $leftLines = @(for ($i = 0; $i -lt $items.Count; $i++) {
+        # Window the list to the visible pane rows (PaneHeight-2):
+        # selection stays visible after Up/Down/Home/End, and
+        # Left/Right page by a screenful. Only the window slice is
+        # passed to the viewport; the engine diffs changed rows.
+        $tuiSizeNow = Get-TuiSize
+        $tuiGeoNow = Get-TuiGeometry -TermWidth $tuiSizeNow.Width -TermHeight $tuiSizeNow.Height
+        $visibleRows = [Math]::Max(1, [int]$tuiGeoNow.PaneHeight - 2)
+        if ($items.Count -le $visibleRows) { $scrollOffset = 0 }
+        else {
+            if ($scrollOffset -gt ($items.Count - $visibleRows)) { $scrollOffset = $items.Count - $visibleRows }
+            if ($scrollOffset -lt 0) { $scrollOffset = 0 }
+            if ($selected -lt $scrollOffset) { $scrollOffset = $selected }
+            if ($selected -ge ($scrollOffset + $visibleRows)) { $scrollOffset = $selected - $visibleRows + 1 }
+        }
+        $windowEnd = [Math]::Min($items.Count, $scrollOffset + $visibleRows)
+        $leftLines = @(for ($i = $scrollOffset; $i -lt $windowEnd; $i++) {
             if ($i -eq $selected) { "> $($items[$i].Label)" } else { "  $($items[$i].Label)" }
         })
+        $effectiveLeftTitle = $LeftTitle
+        if ($items.Count -gt $visibleRows) { $effectiveLeftTitle = "$LeftTitle $($scrollOffset + 1)-$windowEnd/$($items.Count)" }
         $detailLines = @($items[$selected].DetailLines)
         if ($detailLines.Count -eq 0) { $detailLines = @('(no detail configured for this item)') }
 
-        # Stable draw key while navigating: changing it would force a
-        # full Clear-Host redraw. Selection/detail changes are handled
-        # by the engine's content-diff path.
-        $null = Draw-ThreePane -Key 'helix-tui' -Title $Title `
-            -RightText (Get-TuiRightText) -LeftTitle $LeftTitle -LeftLines $leftLines `
+        # Stable draw key while navigating this view: changing it would
+        # force a full Clear-Host redraw. Selection/detail/console
+        # changes are handled by the engine's content-diff path.
+        $null = Draw-ThreePane -Key "helix-tui|$Title|$LeftTitle" -Title $Title `
+            -RightText (Get-TuiRightText) -LeftTitle $effectiveLeftTitle -LeftLines $leftLines `
             -DetailLines $detailLines -BottomLeft $BottomLeft -BottomRight $BottomRight
 
         $key = Read-TuiKey
@@ -112,6 +153,12 @@ function Invoke-HelixTui {
         } elseif ($key.Key -eq [ConsoleKey]::DownArrow -or $key.Key -eq [ConsoleKey]::End) {
             if ($key.Key -eq [ConsoleKey]::End) { $selected = $items.Count - 1 }
             elseif ($selected -lt ($items.Count - 1)) { $selected++ }
+        } elseif ($key.Key -eq [ConsoleKey]::LeftArrow -or $key.Key -eq [ConsoleKey]::RightArrow) {
+            $pageDirection = if ($key.Key -eq [ConsoleKey]::RightArrow) { 1 } else { -1 }
+            $newOffset = [Math]::Max(0, $scrollOffset + ($pageDirection * $visibleRows))
+            if ($items.Count -gt $visibleRows) { $newOffset = [Math]::Min($newOffset, $items.Count - $visibleRows) } else { $newOffset = 0 }
+            $scrollOffset = $newOffset
+            $selected = $scrollOffset
         } elseif ($key.Key -eq [ConsoleKey]::Enter) {
             $item = $items[$selected]
             if ($item.Action -is [scriptblock]) {
@@ -121,15 +168,44 @@ function Invoke-HelixTui {
                         Add-TuiConsoleLine $line
                     }
                 }
-                Reset-TuiFrame
+                # No frame reset: actions pass content to the viewports
+                # (console buffer + next draw's detail/left lines); the
+                # diff path refreshes only changed rows. If the action
+                # drew a dialog (different key), the next draw full-
+                # redraws on key mismatch by engine design.
             } else {
                 Add-TuiConsoleLine "Selected $($item.Label) (no action configured)"
             }
+        } elseif ($key.Key -eq [ConsoleKey]::E) {
+            # On-demand elevation hook ([E]): the app supplies an
+            # ElevateAction scriptblock via Set-HelixTuiConfig (e.g.
+            # relaunch elevated). Absent a hook, say so in the console.
+            if ($cfg.ElevateAction -is [scriptblock]) {
+                $elevateResult = & $cfg.ElevateAction
+                foreach ($line in @($elevateResult)) {
+                    if ($line -is [string] -and -not [string]::IsNullOrWhiteSpace($line)) {
+                        Add-TuiConsoleLine $line
+                    }
+                }
+            } else {
+                Add-TuiConsoleLine 'Elevation ([E]) is not configured for this tool.'
+            }
+        } elseif ($key.Key -eq [ConsoleKey]::C -and $key.Modifiers.HasFlag([ConsoleModifiers]::Control)) {
+            break
         } elseif ($key.Key -eq [ConsoleKey]::Q -or $key.Key -eq [ConsoleKey]::Escape) {
             break
         }
     }
     } finally {
+        if ($useAltBuffer) {
+            $script:HelixTuiAltDepth--
+            if ($script:HelixTuiAltDepth -le 0) {
+                $script:HelixTuiAltDepth = 0
+                try { [Console]::Write("$([char]27)[?1049l") } catch { }
+            }
+        }
+        [Console]::TreatControlCAsInput = $previousTreatControlC
+        Restore-TuiVirtualTerminal $previousConsoleMode
         Set-TuiCursorVisible $true
     }
     return $items[$selected]

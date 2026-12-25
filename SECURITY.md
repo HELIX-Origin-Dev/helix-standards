@@ -12,6 +12,6 @@
 
 If you discover a security flaw—such as an unsafe installer path/symlink issue or secret-hygiene gap—please report it responsibly:
 
-- Open a **Private Security Advisory** on [GitHub Security Advisories](https://github.com/HELIX-Origin-Dev/helix-standards/security/advisories/new).
+- Open a **Private Security Advisory** on [GitHub Security Advisories](https://github.com/HELIX-Origin-Dev/HELIX-Standards/security/advisories/new).
 - Do not publicly disclose vulnerabilities before a fix is published.
 - Include your OS, shell version, reproduction steps, and expected vs. actual behavior.

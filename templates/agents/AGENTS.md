@@ -5,7 +5,7 @@ Universal instructions for coding agents that read `AGENTS.md` (Codex, OpenCode,
 ## Always-On Rules
 
 Follow the canonical HELIX Origin rules in full:
-<https://github.com/HELIX-Origin-Dev/helix-standards/blob/main/rules/helix-standards.md>
+<https://github.com/HELIX-Origin-Dev/HELIX-Standards/blob/main/rules/helix-standards.md>
 
 If this file lives inside a checkout of the helix-standards repo, read `rules/helix-standards.md` at the repo root instead.
 

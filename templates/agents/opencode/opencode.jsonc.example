@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // GLOBAL config (~/.config/opencode/opencode.jsonc): wire the
+  // canonical standards into every session on this machine,
+  // regardless of where it starts. Replace the placeholder with
+  // the absolute path of your helix-standards checkout (the
+  // installers in this folder do this for you).
+  "instructions": [
+    "<absolute-path-to-helix-standards-checkout>/rules/helix-standards.md"
+  ]
+}
+
+// Workspace-local config (<workspace>/.opencode/opencode.jsonc):
+// wire the workspace AGENTS.md THERE, never globally — it then
+// also loads for sessions rooted in sub-projects below the
+// workspace root.
+// {
+//   "$schema": "https://opencode.ai/config.json",
+//   "instructions": [
+//     "<absolute-path-to-workspace>/AGENTS.md"
+//   ]
+// }

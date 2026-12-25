@@ -16,6 +16,63 @@ function Get-TuiSize {
     return [pscustomobject]@{ Width = $w; Height = $h }
 }
 
+function Set-TuiCursorPosition {
+    param([int]$Left, [int]$Top)
+    # Windows Terminal's buffer IS the viewport: coordinates are
+    # viewport-relative and out-of-range sets throw
+    # ArgumentOutOfRangeException (the PowerShell host itself
+    # catches the same class). Clamp to the current window so a
+    # resize-shrink mid-draw can never throw.
+    try {
+        $size = Get-TuiSize
+        $left = [Math]::Max(0, [Math]::Min($Left, [Math]::Max(0, $size.Width - 1)))
+        $top = [Math]::Max(0, [Math]::Min($Top, [Math]::Max(0, $size.Height - 1)))
+        [Console]::SetCursorPosition($left, $top)
+    } catch { }
+}
+
+# Virtual-terminal processing (Microsoft Learn: Console Virtual
+# Terminal Sequences): Windows Terminal enables ENABLE_VIRTUAL_
+# TERMINAL_PROCESSING (0x0004) by default for launched processes;
+# classic conhost does not, so ANSI color/alt-buffer sequences are
+# ignored there until the app enables it (and restores the
+# original mode on exit). Enable returns the previous mode on
+# success or $null when VT is unavailable (caller degrades).
+if (-not ('TuiNative.ConsoleMode' -as [type])) {
+    Add-Type -Namespace TuiNative -Name ConsoleMode -MemberDefinition @'
+[DllImport("kernel32.dll", SetLastError = true)]
+public static extern bool GetConsoleMode(IntPtr handle, out uint mode);
+[DllImport("kernel32.dll", SetLastError = true)]
+public static extern bool SetConsoleMode(IntPtr handle, uint mode);
+[DllImport("kernel32.dll", SetLastError = true)]
+public static extern IntPtr GetStdHandle(int nStdHandle);
+'@
+}
+
+function Enable-TuiVirtualTerminal {
+    try {
+        $handle = [TuiNative.ConsoleMode]::GetStdHandle(-11)
+        if ($handle -eq [IntPtr]::Zero -or $handle -eq [IntPtr]::new(-1)) { return $null }
+        $mode = 0
+        if (-not [TuiNative.ConsoleMode]::GetConsoleMode($handle, [ref]$mode)) { return $null }
+        if (($mode -band 0x0004) -eq 0) {
+            if (-not [TuiNative.ConsoleMode]::SetConsoleMode($handle, $mode -bor 0x0004)) { return $null }
+        }
+        return $mode
+    } catch { return $null }
+}
+
+function Restore-TuiVirtualTerminal {
+    param($PreviousMode)
+    if ($null -eq $PreviousMode) { return }
+    try {
+        $handle = [TuiNative.ConsoleMode]::GetStdHandle(-11)
+        if ($handle -ne [IntPtr]::Zero -and $handle -ne [IntPtr]::new(-1)) {
+            $null = [TuiNative.ConsoleMode]::SetConsoleMode($handle, [uint32]$PreviousMode)
+        }
+    } catch { }
+}
+
 function Truncate-Line {
     param([string]$Text, [int]$Max)
     if ($Max -lt 1) { return '' }
@@ -42,7 +99,7 @@ function Write-FrameBox {
     $cursorLine = [Math]::Min($Lines.Count, [Math]::Max(0, $Height - 2))
     Write-FrameBoxTop -Title $Title -Width $Width -Left $Left -TopRow $TopRow -Glyphs $Glyphs -BorderColor $BorderColor
     for ($r = 0; $r -lt $cursorLine; $r++) {
-        [Console]::SetCursorPosition($Left, $TopRow + 1 + $r)
+        Set-TuiCursorPosition($Left, $TopRow + 1 + $r)
         Write-Host "$($Glyphs.V)" -ForegroundColor $BorderColor -NoNewline
         if ($Colorize) {
             Write-ColorizedRow -Text ([string]$Lines[$r]) -InnerW $innerW -Inset $Inset
@@ -53,12 +110,12 @@ function Write-FrameBox {
         Write-Host "$($Glyphs.V)" -ForegroundColor $BorderColor -NoNewline
     }
     for ($r = $cursorLine; $r -lt $Height - 2; $r++) {
-        [Console]::SetCursorPosition($Left, $TopRow + 1 + $r)
+        Set-TuiCursorPosition($Left, $TopRow + 1 + $r)
         Write-Host "$($Glyphs.V)" -ForegroundColor $BorderColor -NoNewline
         Write-Host (' ' * $innerW) -NoNewline
         Write-Host "$($Glyphs.V)" -ForegroundColor $BorderColor -NoNewline
     }
-    [Console]::SetCursorPosition($Left, $TopRow + $Height - 1)
+    Set-TuiCursorPosition($Left, $TopRow + $Height - 1)
     Write-Host $bottom -ForegroundColor $BorderColor -NoNewline
 }
 
@@ -78,10 +135,10 @@ function Write-FrameBoxTop {
     # stdio:'inherit'); rewriting identical cells is invisible.
     $innerW = [Math]::Max(1, $Width - 2)
     $top = $Glyphs.TL + ($Glyphs.H * $innerW) + $Glyphs.TR
-    [Console]::SetCursorPosition($Left, $TopRow)
+    Set-TuiCursorPosition($Left, $TopRow)
     Write-Host $top -ForegroundColor $BorderColor -NoNewline
     if ($Title) {
-        [Console]::SetCursorPosition($Left + 2, $TopRow)
+        Set-TuiCursorPosition($Left + 2, $TopRow)
         Write-Host " $Title " -ForegroundColor $BorderColor -NoNewline
     }
 }
@@ -140,16 +197,16 @@ function Write-BottomBar {
     # scrolls the viewport and shifts the whole frame.
     $innerW = [Math]::Max(1, $Width - 2)
     $border = $Glyphs.H * $innerW
-    [Console]::SetCursorPosition($Left, $Height - 4)
+    Set-TuiCursorPosition($Left, $Height - 4)
     Write-Host "$($Glyphs.TL)$border$($Glyphs.TR)" -ForegroundColor Cyan -NoNewline
     $textW = [Math]::Max(1, $innerW - 2)
     $leftTextPart = Truncate-Line -Text $LeftText -Max ([Math]::Max(1, $textW - $RightText.Length - 1))
     $barText = ' ' + $leftTextPart + (' ' * [Math]::Max(0, $textW - $leftTextPart.Length - $RightText.Length)) + $RightText + ' '
-    [Console]::SetCursorPosition($Left, $Height - 3)
+    Set-TuiCursorPosition($Left, $Height - 3)
     Write-Host "$($Glyphs.V)" -ForegroundColor Cyan -NoNewline
     Write-Host $barText -ForegroundColor Gray -NoNewline
     Write-Host "$($Glyphs.V)" -ForegroundColor Cyan -NoNewline
-    [Console]::SetCursorPosition($Left, $Height - 2)
+    Set-TuiCursorPosition($Left, $Height - 2)
     Write-Host "$($Glyphs.BL)$border$($Glyphs.BR)" -ForegroundColor Cyan -NoNewline
 }
 
@@ -167,7 +224,7 @@ function Update-BottomBarText {
     $leftTextPart = Truncate-Line -Text $LeftText -Max ([Math]::Max(1, $textW - $RightText.Length - 1))
     $barText = ' ' + $leftTextPart + (' ' * [Math]::Max(0, $textW - $leftTextPart.Length - $RightText.Length)) + $RightText + ' '
     try {
-        [Console]::SetCursorPosition($Left + 1, $Height - 3)
+        Set-TuiCursorPosition($Left + 1, $Height - 3)
         Write-Host $barText -NoNewline
     } catch { }
 }
@@ -223,7 +280,7 @@ function Update-BoxContent {
         if ($PrevLines -and $r -lt $PrevLines.Count) { $prev = [string]$PrevLines[$r] }
         if ($desired -ne $prev) {
             try {
-                [Console]::SetCursorPosition($Left + 1, $TopRow + 1 + $r)
+                Set-TuiCursorPosition($Left + 1, $TopRow + 1 + $r)
                 if ($Colorize) {
                     Write-ColorizedRow -Text $desired -InnerW $innerW -Inset $Inset
                 } else {
@@ -571,16 +628,16 @@ function Write-TitleBar {
     # ending in a newline scrolls the console by one row.
     $innerW = [Math]::Max(1, $Width - 2)
     $border = $Glyphs.H * $innerW
-    [Console]::SetCursorPosition($Left, 0)
+    Set-TuiCursorPosition($Left, 0)
     Write-Host "$($Glyphs.TL)$border$($Glyphs.TR)" -ForegroundColor Cyan -NoNewline
     $textW = [Math]::Max(1, $innerW - 2)
     $leftTextPart = Truncate-Line -Text $Text -Max ([Math]::Max(1, $textW - $RightText.Length - 1))
     $barText = ' ' + $leftTextPart + (' ' * [Math]::Max(0, $textW - $leftTextPart.Length - $RightText.Length)) + $RightText + ' '
-    [Console]::SetCursorPosition($Left, 1)
+    Set-TuiCursorPosition($Left, 1)
     Write-Host "$($Glyphs.V)" -ForegroundColor Cyan -NoNewline
     Write-Host $barText -ForegroundColor Cyan -NoNewline
     Write-Host "$($Glyphs.V)" -ForegroundColor Cyan -NoNewline
-    [Console]::SetCursorPosition($Left, 2)
+    Set-TuiCursorPosition($Left, 2)
     Write-Host "$($Glyphs.BL)$border$($Glyphs.BR)" -ForegroundColor Cyan -NoNewline
 }
 
@@ -616,6 +673,13 @@ function Add-TuiConsoleLine {
 
 function Reset-TuiFrame {
     $script:FrameDrawn = $false
+}
+
+function Clear-TuiConsoleLine {
+    # Empty the console log buffer (next draw shows the placeholder
+    # again until new lines are passed in). Used when a new task
+    # starts so each task's log begins fresh in the viewport.
+    $script:LastOutput = @()
 }
 
 function Set-TuiCursorVisible {
@@ -711,7 +775,7 @@ function Draw-ThreePane {
     }
     # Park the (hidden) cursor on the always-blank last row so no
     # caret is ever left blinking mid-frame between keypresses.
-    try { [Console]::SetCursorPosition(0, [Math]::Max(0, $size.Height - 1)) } catch { }
+    try { Set-TuiCursorPosition(0, [Math]::Max(0, $size.Height - 1)) } catch { }
     return $geo
 }
 
@@ -721,5 +785,5 @@ Export-ModuleMember -Function @(
     'Get-DisplayedRows', 'Update-BoxContent', 'Format-BoxLine', 'Wrap-TextLines',
     'Get-ColorSegments', 'Limit-ColorSegments', 'Write-ColorizedRow', 'Format-ProgressLines',
     'Wait-TuiSizeStable', 'ConvertTo-FrameGlyphs', 'Get-TuiGeometry', 'Draw-ThreePane',
-    'Add-TuiConsoleLine', 'Reset-TuiFrame', 'Set-TuiCursorVisible'
+    'Add-TuiConsoleLine', 'Clear-TuiConsoleLine', 'Reset-TuiFrame', 'Set-TuiCursorVisible'
 )

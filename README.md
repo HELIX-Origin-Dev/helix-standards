@@ -5,9 +5,9 @@
 # HELIX Standards
 
 <p>
-  <a href="https://github.com/HELIX-Origin-Dev/helix-standards/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/helix-standards/ci.yml?branch=main&amp;label=CI&amp;style=plastic&amp;labelColor=090b12" alt="CI" height="22" /></a>
-  <a href="https://helix-standards.helix-origin.club/"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/helix-standards/pages.yml?branch=main&amp;label=Docs&amp;style=plastic&amp;labelColor=090b12" alt="Docs" height="22" /></a>
-  <a href="https://github.com/HELIX-Origin-Dev/helix-standards"><img src="https://img.shields.io/badge/Agents-All_Major_Agents-818cf8?style=plastic&amp;labelColor=090b12" alt="All major agents" height="22" /></a>
+  <a href="https://github.com/HELIX-Origin-Dev/HELIX-Standards/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/HELIX-Standards/ci.yml?branch=main&amp;label=CI&amp;style=plastic&amp;labelColor=090b12" alt="CI" height="22" /></a>
+  <a href="https://helix-standards.helix-origin.club/"><img src="https://img.shields.io/github/actions/workflow/status/HELIX-Origin-Dev/HELIX-Standards/pages.yml?branch=main&amp;label=Docs&amp;style=plastic&amp;labelColor=090b12" alt="Docs" height="22" /></a>
+  <a href="https://github.com/HELIX-Origin-Dev/HELIX-Standards"><img src="https://img.shields.io/badge/Agents-All_Major_Agents-818cf8?style=plastic&amp;labelColor=090b12" alt="All major agents" height="22" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-38bdf8?style=plastic&amp;labelColor=090b12" alt="License: MIT" height="22" /></a>
 </p>
 
@@ -26,13 +26,13 @@
 **Windows (CMD / PowerShell):**
 
 ```powershell
-git clone https://github.com/HELIX-Origin-Dev/helix-standards.git "$env:USERPROFILE\.gemini\config\plugins\helix-standards"
+git clone https://github.com/HELIX-Origin-Dev/HELIX-Standards.git "$env:USERPROFILE\.gemini\config\plugins\helix-standards"
 ```
 
 **macOS / Linux:**
 
 ```bash
-git clone https://github.com/HELIX-Origin-Dev/helix-standards.git "${HOME}/.gemini/config/plugins/helix-standards"
+git clone https://github.com/HELIX-Origin-Dev/HELIX-Standards.git "${HOME}/.gemini/config/plugins/helix-standards"
 ```
 
 ### Option 2: Clone Anywhere & Run the Installer Script
@@ -88,7 +88,7 @@ Both installers avoid hardcoded machine paths and honor environment variables an
 
 ## Agent Integrations & TUI Browser
 
-Standards ship for all major agents — Antigravity (plugin installers above), OpenCode and other `AGENTS.md` readers, Claude Code, Muse, and Cursor. Distribution templates live in [`templates/agents/`](templates/agents/README.md); copy the matching file into your project's agent configuration location.
+Standards ship for all major agents — Antigravity (plugin installers above), OpenCode and other `AGENTS.md` readers, Claude Code, Muse, and Cursor. Distribution templates live in [`templates/agents/`](templates/agents/README.md); copy the matching file into your project's agent configuration location. For OpenCode specifically, `templates/agents/opencode/install-opencode.ps1` (or `.sh`) wires a global installation: the universal `AGENTS.md` plus a live `instructions` entry for this checkout's rules, so every session loads the standards regardless of where it starts; a workspace `AGENTS.md` is wired separately into that workspace's local `.opencode/opencode.jsonc`, never the global config.
 
 Browse everything interactively with the cross-platform TUI (PowerShell 7+ on Windows, Linux, and macOS; Windows PowerShell 5.1 also works):
 

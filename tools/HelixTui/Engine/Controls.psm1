@@ -4,10 +4,55 @@
 # (Frame.psm1). Interaction contracts and return shapes are preserved from
 # the pre-three-pane version; rendering goes through Draw-ThreePane.
 
+function ConvertTo-TuiKeyFromEscape {
+    param([string]$Sequence)
+    # Pure mapping for VT-input hosts (PS 5.1 under Windows
+    # Terminal): arrows/Home/End arrive as ESC [ <final> read
+    # char-by-char instead of decoded ConsoleKey values
+    # (dotnet/runtime#60107, PowerShell#16443). $Sequence is the
+    # final char ("A") or digit+tilde ("5~"). Returns a
+    # ConsoleKeyInfo, or $null when unmapped.
+    $map = @{
+        'A' = [ConsoleKey]::UpArrow
+        'B' = [ConsoleKey]::DownArrow
+        'C' = [ConsoleKey]::RightArrow
+        'D' = [ConsoleKey]::LeftArrow
+        'H' = [ConsoleKey]::Home
+        'F' = [ConsoleKey]::End
+        '1~' = [ConsoleKey]::Home
+        '7~' = [ConsoleKey]::Home
+        '4~' = [ConsoleKey]::End
+        '8~' = [ConsoleKey]::End
+        '2~' = [ConsoleKey]::Insert
+        '3~' = [ConsoleKey]::Delete
+        '5~' = [ConsoleKey]::PageUp
+        '6~' = [ConsoleKey]::PageDown
+    }
+    if (-not $map.ContainsKey($Sequence)) { return $null }
+    return [System.ConsoleKeyInfo]::new([char]0, $map[$Sequence], $false, $false, $false)
+}
+
 function Read-TuiKey {
     [CmdletBinding()]
     param()
-    return [Console]::ReadKey($true)
+    $key = [Console]::ReadKey($true)
+    # Coalesce VT escape sequences when more input is already
+    # queued (see ConvertTo-TuiKeyFromEscape). A lone Escape with
+    # nothing queued, or a non-'[' second char, passes through.
+    if ($key.Key -eq [ConsoleKey]::Escape -and [Console]::KeyAvailable) {
+        $second = [Console]::ReadKey($true)
+        if ($second.KeyChar -eq '[' -and [Console]::KeyAvailable) {
+            $third = [Console]::ReadKey($true)
+            $sequence = [string]$third.KeyChar
+            if ($third.KeyChar -ge '0' -and $third.KeyChar -le '9' -and [Console]::KeyAvailable) {
+                $fourth = [Console]::ReadKey($true)
+                $sequence += [string]$fourth.KeyChar
+            }
+            $mapped = ConvertTo-TuiKeyFromEscape $sequence
+            if ($mapped) { return $mapped }
+        }
+    }
+    return $key
 }
 
 function Get-TuiRightText {
@@ -38,6 +83,7 @@ function Read-TuiConfirmation {
         $k = Read-TuiKey
         if ($k.Key -eq [ConsoleKey]::Y) { return $true }
         if ($k.Key -eq [ConsoleKey]::N -or $k.Key -eq [ConsoleKey]::Escape) { return $false }
+        if ($k.Key -eq [ConsoleKey]::C -and $k.Modifiers.HasFlag([ConsoleModifiers]::Control)) { return $false }
     }
 }
 
@@ -64,6 +110,7 @@ function Read-TuiTextInput {
             return $line
         }
         if ($k.Key -eq [ConsoleKey]::Escape) { return $DefaultValue }
+        if ($k.Key -eq [ConsoleKey]::C -and $k.Modifiers.HasFlag([ConsoleModifiers]::Control)) { return $DefaultValue }
         if ($k.Key -eq [ConsoleKey]::Backspace) {
             if ($buffer.Length -gt 0) { $buffer = $buffer.Substring(0, $buffer.Length - 1) }
         } elseif ($k.KeyChar -and -not [char]::IsControl($k.KeyChar)) {
@@ -317,6 +364,7 @@ function Invoke-TuiMultiSelectList {
 
 Export-ModuleMember -Function @(
     'Read-TuiKey',
+    'ConvertTo-TuiKeyFromEscape',
     'Read-TuiConfirmation',
     'Read-TuiTextInput',
     'Show-FolderPickerDialog',

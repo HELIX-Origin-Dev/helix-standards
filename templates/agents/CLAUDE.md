@@ -10,7 +10,7 @@ Instructions for Claude Code projects that want the HELIX Origin standards loade
 > helix-standards repo next to this file (e.g. `.claude/rules/` or the
 > project root), or replace the import line above with the absolute
 > path for your checkout. Canonical source:
-> <https://github.com/HELIX-Origin-Dev/helix-standards/blob/main/rules/helix-standards.md>
+> <https://github.com/HELIX-Origin-Dev/HELIX-Standards/blob/main/rules/helix-standards.md>
 
 Highlights (full text wins on any conflict):
 

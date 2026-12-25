@@ -35,9 +35,9 @@ Export-ModuleMember -Function @(
     'Get-DisplayedRows', 'Update-BoxContent', 'Format-BoxLine', 'Wrap-TextLines',
     'Get-ColorSegments', 'Limit-ColorSegments', 'Write-ColorizedRow', 'Format-ProgressLines',
     'Wait-TuiSizeStable', 'ConvertTo-FrameGlyphs', 'Get-TuiGeometry', 'Draw-ThreePane',
-    'Add-TuiConsoleLine', 'Reset-TuiFrame', 'Set-TuiCursorVisible',
+    'Add-TuiConsoleLine', 'Clear-TuiConsoleLine', 'Reset-TuiFrame', 'Set-TuiCursorVisible',
     # Controls.psm1
-    'Read-TuiKey', 'Read-TuiConfirmation', 'Read-TuiTextInput',
+    'Read-TuiKey', 'ConvertTo-TuiKeyFromEscape', 'Read-TuiConfirmation', 'Read-TuiTextInput',
     'Show-FolderPickerDialog', 'Invoke-TuiMultiSelectList', 'Get-TuiRightText',
     # App.psm1
     'ConvertTo-HelixTuiItem', 'Invoke-HelixTui'
